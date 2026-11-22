@@ -34,17 +34,25 @@ export const moderationSchema = z.object({
 export type ModerationInput = z.infer<typeof moderationSchema>;
 
 /**
- * Platform metrics (ADM-06) — deliberately **counts, not analytics** (FR-AD5). The server owns
- * the labels/values; `delta` is a plain 7-day count string ("+3 this week"), never a chart.
+ * Platform metrics (ADM-06) — grouped KPI counts (Users · Projects · Engagement · Revenue), not
+ * analytics (FR-AD5). The server owns labels/grouping; `delta` is a plain 7-day string
+ * ("+3 this week"), never a chart. `peso` values are whole pesos.
  */
 export const metricCardSchema = z.object({
 	label: z.string(),
 	value: z.number(),
 	delta: z.string(),
+	format: z.enum(["count", "peso"]),
 });
 export type MetricCard = z.infer<typeof metricCardSchema>;
 
-export const platformMetricsSchema = z.object({
+export const metricSectionSchema = z.object({
+	title: z.string(),
 	cards: z.array(metricCardSchema),
+});
+export type MetricSection = z.infer<typeof metricSectionSchema>;
+
+export const platformMetricsSchema = z.object({
+	sections: z.array(metricSectionSchema),
 });
 export type PlatformMetrics = z.infer<typeof platformMetricsSchema>;

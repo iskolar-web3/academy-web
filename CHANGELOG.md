@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - GitHub Actions CI that runs typecheck, lint, tests, build, and a dependency audit on every push and pull request.
+- The admin Metrics tab is now a product dashboard grouped into Users, Projects, Engagement, and Revenue, with a weekly change on each card.
 
 ### Changed
 
