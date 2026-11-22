@@ -17,7 +17,7 @@ import type { Project } from "#/lib/project/model";
 
 /**
  * Admin console (P2) — a 1:1 port of the design-template ADMIN screen: a sticky 220px
- * tab-rail (Review queue · Moderation · Metrics) beside the active panel, with the review
+ * tab-rail (Metrics · Review queue · Moderation · Badges · Grants; Metrics is the default) beside the active panel, with the review
  * decision as a modal. The rail is a Radix Tabs (arrow-key nav, aria-selected). Admin-only
  * (guarded by the `/admin` shell; the server re-enforces `requireRole`).
  */
@@ -26,9 +26,9 @@ export const Route = createFileRoute("/admin/dashboard")({
 });
 
 const TABS = [
+	{ key: "metrics", label: "Metrics" },
 	{ key: "queue", label: "Review queue" },
 	{ key: "moderation", label: "Moderation" },
-	{ key: "metrics", label: "Metrics" },
 	{ key: "badges", label: "Badges" },
 	{ key: "grants", label: "Grants" },
 ] as const;
@@ -44,7 +44,7 @@ function AdminConsole() {
 	return (
 		<>
 			<Tabs
-				defaultValue="queue"
+				defaultValue="metrics"
 				orientation="vertical"
 				className="mx-auto grid max-w-[1340px] min-w-0 grid-cols-1 items-start gap-5 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-[30px]"
 			>
