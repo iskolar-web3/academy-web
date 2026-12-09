@@ -611,8 +611,7 @@ export function SubmitProjectModal({
 										</div>
 										<div className="flex flex-col gap-2 p-3">
 											<p className="min-w-0 break-words text-[12px] text-content-faint">
-												{projectImageFile?.name ??
-													"JPEG, PNG, or WebP | Max 5 MB"}
+												{projectImageFile?.name ?? "JPEG or PNG | Max 5 MB"}
 											</p>
 											<button
 												type="button"
@@ -626,7 +625,7 @@ export function SubmitProjectModal({
 											<input
 												ref={imageInputRef}
 												type="file"
-												accept="image/jpeg,image/png,image/webp"
+												accept="image/jpeg,image/png"
 												className="hidden"
 												tabIndex={-1}
 												onChange={(event) => {
