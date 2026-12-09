@@ -3,7 +3,7 @@
   publish = "dist/client"
 
 [build.environment]
-  NODE_VERSION = "22"
+  NODE_VERSION = "24"
 
 # TanStack Start's Nitro build auto-detects Netlify (NETLIFY env var set by
 # Netlify's build system) and emits the SSR function to .netlify/v1/functions —
