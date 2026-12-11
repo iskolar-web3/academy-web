@@ -147,7 +147,7 @@ export function ReviewEvidenceChips({
 }) {
 	const checks = buildReviewChecks(project)
 		.filter((check) =>
-			["demo", "repo", "repo-meta", "ownership", "supporting-doc"].includes(
+			["demo", "ownership"].includes(
 				check.id,
 			),
 		)
