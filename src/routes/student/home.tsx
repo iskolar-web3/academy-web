@@ -1,11 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-	AlertTriangle,
-	CheckCircle2,
-	Clock3,
-	FileText,
-	Plus,
-} from "lucide-react";
+import { FileText, Plus } from "lucide-react";
 import { useState } from "react";
 import { StudentProfileCard } from "#/components/account/StudentProfileCard";
 import { GrantReviewPanel } from "#/components/grant/GrantReviewPanel";
@@ -17,15 +11,7 @@ import { useProfilePanel } from "#/hooks/account/useProfilePanel";
 import { useMyGrants } from "#/hooks/grant/useMyGrants";
 import { useMyProjects } from "#/hooks/project/useMyProjects";
 import { formatPeso, grantStatusMeta } from "#/lib/grant/helper";
-import {
-	buildGrantChecks,
-	summarizeGrantChecks,
-} from "#/lib/grant/reviewChecks";
 import { dashboardStats } from "#/lib/project/helper";
-import {
-	buildReviewChecks,
-	summarizeReviewChecks,
-} from "#/lib/project/reviewChecks";
 
 export const Route = createFileRoute("/student/home")({
 	component: StudentHome,
@@ -37,33 +23,6 @@ function StudentHome() {
 	const { data: myGrants = [] } = useMyGrants();
 	const stats = dashboardStats(projects);
 	const [submitOpen, setSubmitOpen] = useState(false);
-
-	const trackerTotals = projects.reduce(
-		(acc, project) => {
-			const summary = summarizeReviewChecks(buildReviewChecks(project));
-			acc.ready += summary.pass;
-			acc.queued += summary.pending;
-			acc.needsAction += summary.attention;
-			return acc;
-		},
-		{ ready: 0, queued: 0, needsAction: 0 },
-	);
-	const grantTrackerTotals = myGrants.reduce(
-		(acc, grant) => {
-			const summary = summarizeGrantChecks(buildGrantChecks(grant));
-			acc.ready += summary.pass;
-			acc.queued += summary.pending;
-			acc.needsAction += summary.attention;
-			return acc;
-		},
-		{ ready: 0, queued: 0, needsAction: 0 },
-	);
-
-	const evidenceTotals = {
-		ready: trackerTotals.ready + grantTrackerTotals.ready,
-		queued: trackerTotals.queued + grantTrackerTotals.queued,
-		needsAction: trackerTotals.needsAction + grantTrackerTotals.needsAction,
-	};
 
 	return (
 		<AppPageLayout
@@ -123,54 +82,6 @@ function StudentHome() {
 					))}
 				</div>
 
-				<section className="mb-7 rounded-[14px] border border-line bg-surface-card p-4 shadow-card">
-					<div className="mb-3 flex items-center justify-between gap-3">
-						<div>
-							<div className="text-[15px] text-content-heading">
-								Review evidence
-							</div>
-							<p className="mt-0.5 text-[13px] text-content-soft">
-								Signals from project and grant tracks.
-							</p>
-						</div>
-					</div>
-					<div className="grid gap-2.5 md:grid-cols-3">
-						<div className="flex items-center gap-3 rounded-[10px] border border-line bg-surface-sunken/55 px-3.5 py-3">
-							<CheckCircle2 className="size-4 text-success" aria-hidden />
-							<div className="min-w-0">
-								<div className="text-[19px] leading-none text-content-heading">
-									{evidenceTotals.ready}
-								</div>
-								<div className="mt-1 font-mono text-[10.5px] text-content-faint">
-									Accepted evidence
-								</div>
-							</div>
-						</div>
-						<div className="flex items-center gap-3 rounded-[10px] border border-line bg-surface-sunken/55 px-3.5 py-3">
-							<Clock3 className="size-4 text-action" aria-hidden />
-							<div className="min-w-0">
-								<div className="text-[19px] leading-none text-content-heading">
-									{evidenceTotals.queued}
-								</div>
-								<div className="mt-1 font-mono text-[10.5px] text-content-faint">
-									Awaiting review
-								</div>
-							</div>
-						</div>
-						<div className="flex items-center gap-3 rounded-[10px] border border-line bg-surface-sunken/55 px-3.5 py-3">
-							<AlertTriangle className="size-4 text-warning" aria-hidden />
-							<div className="min-w-0">
-								<div className="text-[19px] leading-none text-content-heading">
-									{evidenceTotals.needsAction}
-								</div>
-								<div className="mt-1 font-mono text-[10.5px] text-content-faint">
-									Needs action
-								</div>
-							</div>
-						</div>
-					</div>
-				</section>
-
 				<IncomingInvites />
 
 				{isLoading ? (
@@ -184,9 +95,6 @@ function StudentHome() {
 								<div className="font-mono text-[11px] uppercase text-action/65">
 									My projects
 								</div>
-								<p className="mt-1 text-[13.5px] text-content-soft">
-									MVP evidence, ownership, and team consent.
-								</p>
 							</div>
 						</div>
 						{projects.map((project) => (

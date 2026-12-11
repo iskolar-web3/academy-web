@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { ChevronDown } from "lucide-react";
+import { useId, useState } from "react";
 import { ProjectPipeline } from "#/components/project/ProjectPipeline";
 import { ReviewCheckPanel } from "#/components/project/ReviewCheckPanel";
 import { Button } from "#/components/ui/button";
@@ -16,14 +17,18 @@ import {
 } from "#/lib/project/helper";
 import type { Project } from "#/lib/project/model";
 import { toast } from "#/lib/toast";
+import { cn } from "#/lib/utils";
 
 /**
- * Owned-project card for the student dashboard — a 1:1 port of the design-template's
- * STUDENT DASHBOARD project row: a hue color bar, title + status badge, a lifecycle
- * pipeline tracker, an inline returned note, and contextual actions.
+ * Owned-project card for the student dashboard. Collapsed it is one compact row — a
+ * rounded cover tile (the project image, or its hue gradient with an initial), title,
+ * category/updated line, status badge and a chevron. Clicking the row expands the
+ * details: lifecycle pipeline, returned note, submission tracker and contextual actions.
  */
 export function MyProjectCard({ project }: { project: Project }) {
+	const [expanded, setExpanded] = useState(false);
 	const [deleteOpen, setDeleteOpen] = useState(false);
+	const detailsId = useId();
 	const queryClient = useQueryClient();
 	const remove = useMutation({
 		mutationFn: (id: string) => deleteDraft(id),
@@ -40,80 +45,113 @@ export function MyProjectCard({ project }: { project: Project }) {
 		project.updatedDays === 0 ? "today" : `${project.updatedDays}d ago`;
 
 	return (
-		<div className="card-surface flex overflow-hidden">
-			<div
-				className="w-2 flex-none"
-				style={{ background: projectCover(project.hue) }}
-				aria-hidden
-			/>
-			<div className="flex-1 px-[22px] py-[18px]">
-				<div className="mb-1.5 flex items-start justify-between gap-3">
-					<div className="flex min-w-0 items-center gap-3">
-						{imageSrc ? (
-							<img
-								src={imageSrc}
-								alt=""
-								className="size-12 flex-none rounded-lg object-cover"
-							/>
-						) : null}
-						<span className="min-w-0 text-lg leading-tight text-content-heading">
-							{project.title}
-						</span>
-					</div>
-					<span
-						className={`flex-none rounded-md px-[11px] py-1 font-mono text-[11.5px] ${statusChipClass(project.status)}`}
-					>
-						{status.label}
-					</span>
-				</div>
-				<div className="font-mono text-[12.5px] text-content-faint">
-					{project.category || "Uncategorized"}, updated {when}
-				</div>
-
-				<ProjectPipeline status={project.status} />
-
-				{project.returnedNote ? (
-					<div className="mt-3 rounded-[10px] border border-danger-bd bg-danger-bg px-3 py-2.5 text-[13px] leading-relaxed text-danger">
-						⚠ {project.returnedNote}
-					</div>
-				) : null}
-
-				<div className="mt-3">
-					<ReviewCheckPanel
-						project={project}
-						title="Submission tracker"
-						checks={verification.data}
+		<div
+			className={cn(
+				"card-surface overflow-hidden rounded-2xl transition-shadow",
+				expanded && "shadow-card",
+			)}
+		>
+			<button
+				type="button"
+				onClick={() => setExpanded((open) => !open)}
+				aria-expanded={expanded}
+				aria-controls={detailsId}
+				className="flex w-full items-center gap-4 px-4 py-3.5 text-left transition-colors hover:bg-surface-sunken/60"
+			>
+				{imageSrc ? (
+					<img
+						src={imageSrc}
+						alt=""
+						className="size-14 flex-none rounded-xl object-cover"
 					/>
-				</div>
-
-				<div className="mt-4 flex flex-wrap items-center justify-end gap-2.5 border-[#eef1fa] border-t pt-3.5">
-					{project.status === "published" ? (
-						<span className="mr-auto text-[13.5px] text-action">
-							♥ {project.upvotes} upvotes
-						</span>
-					) : null}
-					{project.status === "draft" ? (
-						<Button
-							variant="destructive"
-							onClick={() => setDeleteOpen(true)}
-							className="h-[38px] px-[18px] text-[13.5px]"
-						>
-							Delete draft
-						</Button>
-					) : null}
-					<Link
-						to={
-							action.kind === "edit"
-								? "/student/projects/$projectId/edit"
-								: "/student/projects/$projectId"
-						}
-						params={{ projectId: project.id }}
-						className="btn btn-secondary h-[38px] px-[18px] text-[13.5px]"
+				) : (
+					<span
+						className="flex size-14 flex-none items-center justify-center rounded-xl text-[22px] text-white"
+						style={{ background: projectCover(project.hue) }}
+						aria-hidden
 					>
-						{action.label}
-					</Link>
+						{project.title.trim().charAt(0).toUpperCase() || "•"}
+					</span>
+				)}
+				<span className="min-w-0 flex-1">
+					<span className="block truncate text-[17px] leading-tight text-content-heading">
+						{project.title}
+					</span>
+					<span className="mt-1 block truncate font-mono text-[12.5px] text-content-faint">
+						{project.category || "Uncategorized"}, updated {when}
+					</span>
+				</span>
+				<span
+					className={`flex-none rounded-md px-[11px] py-1 font-mono text-[11.5px] ${statusChipClass(project.status)}`}
+				>
+					{status.label}
+				</span>
+				<ChevronDown
+					className={cn(
+						"size-5 flex-none text-content-faint transition-transform duration-200",
+						expanded && "rotate-180",
+					)}
+					aria-hidden
+				/>
+			</button>
+
+			<div
+				id={detailsId}
+				inert={!expanded}
+				className={cn(
+					"grid transition-[grid-template-rows] duration-200 ease-out",
+					expanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
+				)}
+			>
+				<div className="min-h-0 overflow-hidden">
+					<div className="border-[#eef1fa] border-t px-5 pt-1 pb-[18px]">
+						<ProjectPipeline status={project.status} />
+
+						{project.returnedNote ? (
+							<div className="mt-3 rounded-[10px] border border-danger-bd bg-danger-bg px-3 py-2.5 text-[13px] leading-relaxed text-danger">
+								⚠ {project.returnedNote}
+							</div>
+						) : null}
+
+						<div className="mt-3">
+							<ReviewCheckPanel
+								project={project}
+								title="Submission tracker"
+								checks={verification.data}
+							/>
+						</div>
+
+						<div className="mt-4 flex flex-wrap items-center justify-end gap-2.5 border-[#eef1fa] border-t pt-3.5">
+							{project.status === "published" ? (
+								<span className="mr-auto text-[13.5px] text-action">
+									♥ {project.upvotes} upvotes
+								</span>
+							) : null}
+							{project.status === "draft" ? (
+								<Button
+									variant="destructive"
+									onClick={() => setDeleteOpen(true)}
+									className="h-[38px] px-[18px] text-[13.5px]"
+								>
+									Delete draft
+								</Button>
+							) : null}
+							<Link
+								to={
+									action.kind === "edit"
+										? "/student/projects/$projectId/edit"
+										: "/student/projects/$projectId"
+								}
+								params={{ projectId: project.id }}
+								className="btn btn-secondary h-[38px] px-[18px] text-[13.5px]"
+							>
+								{action.label}
+							</Link>
+						</div>
+					</div>
 				</div>
 			</div>
+
 			{project.status === "draft" ? (
 				<ConfirmActionDialog
 					open={deleteOpen}

@@ -34,7 +34,7 @@ Collect an email address and explicit consent for iSkolar scholarships, opportun
 - Turning updates off clears active consent and its timestamp but retains the collected address for private prefill. An enabled address change or later re-enable records new consent time. Repeated saves with the same enabled address preserve the timestamp.
 - Private preference data is keyed by account ID, and the Settings component remounts when the account changes. Public profile/search responses never expose collected addresses or consent.
 - The underlying API is GET/PATCH `/accounts/me/marketing-preference`, scoped to the authenticated account. No caller-supplied account ID is accepted.
-- Existing Settings alerts/digest/account/privacy stubs are outside this feature; the iSkolar email preference is persisted through the real API.
+- Existing Settings alerts/digest stubs are outside this feature; the iSkolar email preference is persisted through the real API.
 
 ## Verification
 

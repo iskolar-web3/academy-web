@@ -11,8 +11,7 @@ import { Switch } from "#/components/ui/switch";
 /**
  * Settings (design-template SETTINGS PAGE) — a signed-in surface under `_app` (any role).
  * Go-live alerts toggle (Radix Switch, template geometry), digest/language rows,
- * account/privacy entries, and Log out. The account/privacy sub-pages aren't scoped yet
- * (inert); Log out uses the real auth flow. iSkolar email preferences read/write
+ * and Log out. Log out uses the real auth flow. iSkolar email preferences read/write
  * the authenticated account endpoint and persist independently of these older stubs.
  */
 export const Route = createFileRoute("/_app/settings")({
@@ -20,8 +19,6 @@ export const Route = createFileRoute("/_app/settings")({
 });
 
 const rowCls = "flex items-center justify-between px-5 py-4";
-const linkRowCls =
-	"flex w-full items-center justify-between px-5 py-4 text-left text-[15px] text-content-heading transition-colors hover:bg-surface-sunken";
 
 function Settings() {
 	const router = useRouter();
@@ -72,18 +69,6 @@ function Settings() {
 					<span className="text-[15px] text-content-heading">Language</span>
 					<span className="font-mono text-[13px] text-action">English</span>
 				</div>
-			</div>
-
-			<div className="mb-4 overflow-hidden rounded-2xl border border-line bg-surface-card">
-				<button
-					type="button"
-					className={`${linkRowCls} border-[#eef1fa] border-b`}
-				>
-					<span>Account &amp; security</span>
-				</button>
-				<button type="button" className={linkRowCls}>
-					<span>Privacy &amp; visibility</span>
-				</button>
 			</div>
 
 			<button
