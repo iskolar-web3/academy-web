@@ -38,6 +38,7 @@ export const Route = createFileRoute("/_app/discover")({
 
 const SORTS: { key: GallerySort; label: string }[] = [
 	{ key: "newest", label: "Newest" },
+	{ key: "oldest", label: "Oldest" },
 	{ key: "trending", label: "Trending" },
 	{ key: "top", label: "Top all-time" },
 ];

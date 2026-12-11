@@ -92,7 +92,15 @@ export function ProfileEditForm() {
 				<div className="h-24 border-line border-b bg-surface-tint" />
 				<div className="-mt-[42px] px-7 pb-7">
 					<span className="inline-flex size-[84px] items-center justify-center rounded-[24px] border-4 border-white bg-action text-[28px] text-white shadow-[0_10px_24px_rgba(31,42,82,0.2)]">
-						{initialsOf(displayName || "?")}
+						{profile?.avatarUrl ? (
+							<img
+								src={profile.avatarUrl}
+								alt={profile.displayName}
+								className="size-full rounded-[20px] object-cover"
+							/>
+						) : (
+							initialsOf(displayName || "?")
+						)}
 					</span>
 					<p className="mt-3 mb-[22px] font-mono text-[13px] text-content-faint">
 						How you appear across iSkolar Academy.

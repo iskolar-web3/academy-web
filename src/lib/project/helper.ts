@@ -60,13 +60,31 @@ export type ProjectAction =
 
 const NEXT_ACTIONS: Record<ProjectStatus, ProjectAction[]> = {
 	draft: ["edit", "submit", "delete"],
-	submitted: ["view"],
-	under_review: ["view"],
+	submitted: ["view", "edit"],
+	under_review: ["view", "edit"],
 	returned: ["edit", "resubmit"],
 	published: ["edit", "withdraw"],
 	withdrawn: ["resubmit"],
 	rejected: ["view"],
 };
+
+/**
+ * Statuses where the details can still be edited, but only once per 24h (the server enforces
+ * it and exposes the wait as `Project.nextEditInHours`). Drafts and returned/withdrawn
+ * projects are still being worked on, so they are never limited.
+ */
+export function isEditRateLimited(status: ProjectStatus): boolean {
+	return (
+		status === "submitted" ||
+		status === "under_review" ||
+		status === "published"
+	);
+}
+
+/** "in about 5 hours" copy for the edit limit. */
+export function editWaitLabel(hours: number): string {
+	return `in about ${hours} ${hours === 1 ? "hour" : "hours"}`;
+}
 
 export function nextActions(status: ProjectStatus): ProjectAction[] {
 	return NEXT_ACTIONS[status];

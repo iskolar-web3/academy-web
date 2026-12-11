@@ -21,6 +21,7 @@ import {
 	documentLabel,
 	emptyFormValues,
 	formToProjectInput,
+	isEditRateLimited,
 	isValidUrl,
 	PURPOSE_MIN_LENGTH,
 	projectToFormValues,
@@ -250,6 +251,16 @@ export function SubmitProjectModal({
 		!!project &&
 		project.status === "published" &&
 		triggersReReview(project, formToProjectInput(getValues()));
+
+	// Once submitted, the details can still be edited (once per day, enforced server-side), but
+	// the server refuses a new project image while the project is in review and a new document
+	// outside draft/returned — lock those pickers instead of failing after the save.
+	const imageLocked =
+		!!project &&
+		(project.status === "submitted" || project.status === "under_review");
+	const thesisLocked =
+		!!project && project.status !== "draft" && project.status !== "returned";
+	const editLimited = !!project && isEditRateLimited(project.status);
 
 	// Title, category, purpose, and a project image are required. The pitch and the demo,
 	// repository, and video URLs are optional; ownership + consent are declared.
@@ -616,12 +627,18 @@ export function SubmitProjectModal({
 											<button
 												type="button"
 												id="project-image"
-												disabled={uploadImage.isPending}
+												disabled={uploadImage.isPending || imageLocked}
 												onClick={() => imageInputRef.current?.click()}
-												className="flex h-9 shrink-0 items-center justify-center rounded-[9px] border border-line bg-surface-card px-3.5 text-[13px] text-action hover:bg-surface-sunken"
+												className="flex h-9 shrink-0 items-center justify-center rounded-[9px] border border-line bg-surface-card px-3.5 text-[13px] text-action hover:bg-surface-sunken disabled:cursor-not-allowed disabled:opacity-60"
 											>
 												{hasImage ? "Change image" : "Choose image"}
 											</button>
+											{imageLocked ? (
+												<p className="text-[11.5px] text-content-faint">
+													The image can't be changed while the project is in
+													review.
+												</p>
+											) : null}
 											<input
 												ref={imageInputRef}
 												type="file"
@@ -997,6 +1014,9 @@ export function SubmitProjectModal({
 										? "Changing the title, category, or an MVP link sends this published project back to the review queue."
 										: "Your changes are saved without a new review."
 									: "Your project goes to the Academy review queue."}
+								{editLimited
+									? " Submitted projects can be edited once per day, so make this save count."
+									: ""}
 							</p>
 							<div className="flex flex-col gap-3">
 								<label
@@ -1065,6 +1085,11 @@ export function SubmitProjectModal({
 												Optional {documentLabel(type)} PDF, stored in the Lumen
 												document vault
 											</div>
+											{thesisLocked ? (
+												<div className="mt-1 text-[11.5px] text-content-faint">
+													The document can't be changed after submission.
+												</div>
+											) : null}
 											{fileError ? (
 												<div className="mt-1 text-[11.5px] text-danger">
 													{fileError}
@@ -1074,7 +1099,7 @@ export function SubmitProjectModal({
 										<label
 											className={cn(
 												"flex h-9 cursor-pointer items-center rounded-[9px] border border-line bg-surface-card px-3.5 text-[13px] text-action hover:bg-surface-sunken",
-												uploadThesis.isPending &&
+												(uploadThesis.isPending || thesisLocked) &&
 													"pointer-events-none opacity-60",
 											)}
 										>
@@ -1087,7 +1112,7 @@ export function SubmitProjectModal({
 												type="file"
 												accept="application/pdf"
 												className="hidden"
-												disabled={uploadThesis.isPending}
+												disabled={uploadThesis.isPending || thesisLocked}
 												onChange={(e) => onPickFile(e.target.files?.[0])}
 											/>
 										</label>

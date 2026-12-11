@@ -11,6 +11,8 @@ import { useProjectVerification } from "#/hooks/project/useProjectVerification";
 import { deleteDraft } from "#/lib/project/api";
 import {
 	dashboardAction,
+	editWaitLabel,
+	nextActions,
 	projectCover,
 	statusChipClass,
 	statusMeta,
@@ -41,6 +43,10 @@ export function MyProjectCard({ project }: { project: Project }) {
 	const status = statusMeta(project.status);
 	const imageSrc = useProjectImageSrc(project.imageUrl);
 	const action = dashboardAction(project.status);
+	// Submitted / in-review / published projects keep a read-only primary action, so their
+	// details edit (limited to once per day) gets its own button.
+	const canEditDetails =
+		action.kind !== "edit" && nextActions(project.status).includes("edit");
 	const when =
 		project.updatedDays === 0 ? "today" : `${project.updatedDays}d ago`;
 
@@ -137,6 +143,23 @@ export function MyProjectCard({ project }: { project: Project }) {
 								>
 									Delete draft
 								</Button>
+							) : null}
+							{canEditDetails && project.nextEditInHours !== null ? (
+								<span
+									aria-disabled="true"
+									title="Submitted projects can be edited once per day."
+									className="btn btn-secondary h-[38px] cursor-not-allowed px-[18px] text-[13.5px] opacity-60"
+								>
+									Edit {editWaitLabel(project.nextEditInHours)}
+								</span>
+							) : canEditDetails ? (
+								<Link
+									to="/student/projects/$projectId/edit"
+									params={{ projectId: project.id }}
+									className="btn btn-secondary h-[38px] px-[18px] text-[13.5px]"
+								>
+									Edit details
+								</Link>
 							) : null}
 							<Link
 								to={

@@ -23,7 +23,7 @@ export type ShowcaseProject = z.infer<typeof showcaseProjectSchema>;
 
 export const showcaseListSchema = z.array(showcaseProjectSchema);
 
-export const GALLERY_SORTS = ["newest", "trending", "top"] as const;
+export const GALLERY_SORTS = ["newest", "oldest", "trending", "top"] as const;
 export type GallerySort = (typeof GALLERY_SORTS)[number];
 
 /** URL search params the gallery binds to (shareable / back-button-correct). */

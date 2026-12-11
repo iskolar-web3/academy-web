@@ -82,6 +82,11 @@ export interface Project {
 	returnedNote: string | null;
 	/** Deterministic "updated N days ago" (SSR-safe — no Date in render). */
 	updatedDays: number;
+	/**
+	 * Hours until the details can be edited again — once a project is submitted its details
+	 * can be edited once per 24h. `null` = editable now (SSR-safe: server-computed, no Date).
+	 */
+	nextEditInHours: number | null;
 	/** Display fields (server-owned): upvotes, cover hue, and uploader details. */
 	upvotes: number;
 	hue: number;
@@ -103,6 +108,7 @@ export type ProjectInput = Omit<
 	| "status"
 	| "returnedNote"
 	| "updatedDays"
+	| "nextEditInHours"
 	| "upvotes"
 	| "hue"
 	| "school"
@@ -149,6 +155,7 @@ export const projectSchema = z.object({
 	}),
 	returnedNote: z.string().nullable(),
 	updatedDays: z.number(),
+	nextEditInHours: z.number().nullable().default(null),
 	upvotes: z.number(),
 	hue: z.number(),
 	school: z.string(),

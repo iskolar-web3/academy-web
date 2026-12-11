@@ -5,7 +5,11 @@ import { ProjectStatusBadge } from "#/components/project/ProjectStatusBadge";
 import { ConfirmActionDialog } from "#/components/ui/ConfirmActionDialog";
 import { useProject } from "#/hooks/project/useProject";
 import { useProjectMutations } from "#/hooks/project/useProjectMutations";
-import { nextActions } from "#/lib/project/helper";
+import {
+	editWaitLabel,
+	isEditRateLimited,
+	nextActions,
+} from "#/lib/project/helper";
 import { toast } from "#/lib/toast";
 
 /**
@@ -62,14 +66,34 @@ function ProjectDetail() {
 			) : null}
 
 			<div className="flex flex-col gap-2.5">
-				{actions.includes("edit") ? (
-					<Link
-						to="/student/projects/$projectId/edit"
-						params={{ projectId: project.id }}
-						className="btn btn-secondary h-[42px] w-full"
-					>
-						Edit project
-					</Link>
+				{actions.includes("edit") && project.nextEditInHours !== null ? (
+					<div>
+						<span
+							aria-disabled="true"
+							className="btn btn-secondary h-[42px] w-full cursor-not-allowed opacity-60"
+						>
+							Edit project
+						</span>
+						<p className="mt-1.5 text-[12.5px] leading-snug text-content-faint">
+							Submitted projects can be edited once per day. You can edit again{" "}
+							{editWaitLabel(project.nextEditInHours)}.
+						</p>
+					</div>
+				) : actions.includes("edit") ? (
+					<div>
+						<Link
+							to="/student/projects/$projectId/edit"
+							params={{ projectId: project.id }}
+							className="btn btn-secondary h-[42px] w-full"
+						>
+							Edit project
+						</Link>
+						{isEditRateLimited(project.status) ? (
+							<p className="mt-1.5 text-[12.5px] leading-snug text-content-faint">
+								Submitted projects can be edited once per day.
+							</p>
+						) : null}
+					</div>
 				) : null}
 				{actions.includes("submit") ? (
 					<button

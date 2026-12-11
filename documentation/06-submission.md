@@ -32,6 +32,9 @@ Let a student create a project as a draft, pass the three-URL MVP gate, declare 
 6. **Public-profile published-work backfill**
    - **File:** `src/components/account/ProfileView.tsx`, `src/routes/_app/u.$userId.tsx`
    - **Purpose:** `/u/$userId` reads the live `?owner=` discovery query once discovery data existed (Phase 08) — closing the stub Phase 05 left open.
+7. **Edit after submission (once per day)**
+   - **File:** `src/lib/project/helper.ts` (`NEXT_ACTIONS`, `isEditRateLimited`, `editWaitLabel`), `src/lib/project/model.ts` (`nextEditInHours`), `src/components/project/MyProjectCard.tsx`, `src/routes/student/projects/$projectId/{index,edit}.tsx`, `src/components/project/SubmitProjectModal.tsx`
+   - **Purpose:** `submitted` and `under_review` projects now offer "Edit details" (published already did), reusing the submit modal. The server limits post-submission edits to one per 24h and sends `nextEditInHours`; while it is set the card and detail page show a muted "Edit in about N hours" and the edit route shows an "Edit limit reached" card instead of opening the wizard (judged once on open, so the refetch after a save cannot unmount an in-flight save). In the modal the project-image picker is locked while the project is in review and the document picker once it is past draft/returned, matching the server's upload guards, and the confirm step notes the once-per-day limit.
 
 ## Decisions & Trade-offs
 
