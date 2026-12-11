@@ -47,15 +47,21 @@ const STATUS_META: Record<
 	},
 };
 
+const COUNT_CHIPS = [
+	{ key: "pass", status: "pass", label: "accepted" },
+	{ key: "pending", status: "pending", label: "awaiting review" },
+	{ key: "attention", status: "attention", label: "needs action" },
+] as const;
+
 function CheckRow({ check }: { check: ReviewCheck }) {
 	const meta = STATUS_META[check.status];
 	const Icon = meta.Icon;
 
 	return (
 		<div
-			className={`flex items-start gap-2.5 rounded-[10px] border px-3 py-2.5 ${meta.rowClass}`}
+			className={`flex items-center gap-2.5 rounded-[10px] border px-3 py-2.5 ${meta.rowClass}`}
 		>
-			<Icon className={`mt-0.5 size-4 flex-none ${meta.iconClass}`} />
+			<Icon className={`size-4 flex-none ${meta.iconClass}`} />
 			<div className="min-w-0 flex-1">
 				<div className="flex flex-wrap items-center gap-2">
 					<span className="text-[13.5px] text-content-heading">
@@ -96,26 +102,28 @@ export function ReviewCheckPanel({
 	return (
 		<div className="rounded-[13px] border border-line bg-surface-sunken/60 p-3.5">
 			<div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-				<div>
-					<div className="font-mono text-[11px] uppercase tracking-[0.16em] text-action/60">
-						{title}
-					</div>
-					<div className="mt-1 text-[13px] text-content-soft">
-						{summary.pass} accepted, {summary.pending} awaiting review,{" "}
-						{summary.attention} needs action
-					</div>
+				<div className="font-mono text-[11px] uppercase tracking-[0.16em] text-action/60">
+					{title}
 				</div>
-				<span
-					className={`status-pill text-[11px] ${
-						summary.attention
-							? "status-pill--warning"
-							: summary.pending
-								? "status-pill--info"
-								: "status-pill--success"
-					}`}
-				>
-					{summary.label}
-				</span>
+				<div className="flex flex-wrap items-center gap-2">
+					{COUNT_CHIPS.map(({ key, status, label }) => {
+						const count = summary[key];
+						if (count === 0) {
+							return null;
+						}
+						const meta = STATUS_META[status];
+						const Icon = meta.Icon;
+						return (
+							<span
+								key={key}
+								className={`status-pill rounded-[13px] px-2.5 py-1 text-[11px] ${meta.pillClass}`}
+							>
+								<Icon className="size-3.5" aria-hidden />
+								{count} {label}
+							</span>
+						);
+					})}
+				</div>
 			</div>
 			<div className="grid gap-2">
 				{visibleChecks.map((check) => (

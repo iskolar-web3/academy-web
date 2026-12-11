@@ -105,7 +105,9 @@ export function MyProjectCard({ project }: { project: Project }) {
 			>
 				<div className="min-h-0 overflow-hidden">
 					<div className="border-[#eef1fa] border-t px-5 pt-1 pb-[18px]">
-						<ProjectPipeline status={project.status} />
+						{project.status !== "published" ? (
+							<ProjectPipeline status={project.status} />
+						) : null}
 
 						{project.returnedNote ? (
 							<div className="mt-3 rounded-[10px] border border-danger-bd bg-danger-bg px-3 py-2.5 text-[13px] leading-relaxed text-danger">
