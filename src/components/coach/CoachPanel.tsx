@@ -1,5 +1,5 @@
 import { AlertTriangle, CheckCircle2, Sparkles } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Button } from "#/components/ui/button";
 import { useCoachState, useRunCoachCheck } from "#/hooks/coach/useCoach";
 import {
@@ -9,6 +9,7 @@ import {
 	coachBlockedReason,
 } from "#/lib/coach/model";
 import { toast } from "#/lib/toast";
+import { cn } from "#/lib/utils";
 
 const sectionLabel =
 	"font-mono text-[11px] uppercase tracking-[0.16em] text-content-faint";
@@ -157,48 +158,65 @@ function CoachResultView({ result }: { result: CoachResult }) {
 /**
  * Submission Coach (owner view of a draft or returned project). Checks the project as SAVED;
  * the server enforces the limits and the client only mirrors them on the button.
+ *
+ * `embedded` renders it as an inset panel (inside a dashboard project card) instead of a
+ * page-level card; `enabled` holds the request until the panel is actually shown.
  */
-export function CoachPanel({ projectId }: { projectId: string }) {
+export function CoachPanel({
+	projectId,
+	embedded = false,
+	enabled = true,
+}: {
+	projectId: string;
+	embedded?: boolean;
+	enabled?: boolean;
+}) {
+	const headingId = useId();
 	const {
 		data: state,
 		dataUpdatedAt,
-		isLoading,
+		isPending,
 		isError,
-	} = useCoachState(projectId);
+	} = useCoachState(projectId, enabled);
 	const run = useRunCoachCheck(projectId);
 	const secondsLeft = useCountdown(
 		state?.retryAfterSeconds ?? 0,
 		dataUpdatedAt,
 	);
 
-	if (isLoading) {
-		return null;
-	}
+	const frame = embedded
+		? "rounded-[13px] border border-line bg-surface-sunken/60 p-3.5"
+		: "card-surface mx-auto mt-5 max-w-[1500px] rounded-[18px] p-5 sm:p-6";
 
-	if (isError || !state) {
+	if (isError) {
 		return (
-			<section className="card-surface mx-auto mt-5 max-w-[1500px] rounded-[18px] p-5 text-[13.5px] text-content-soft sm:p-6">
+			<section className={cn(frame, "text-[13.5px] text-content-soft")}>
 				The submission coach couldn't load. Refresh to try again.
 			</section>
 		);
+	}
+
+	// Still loading, or held back by `enabled`.
+	if (isPending) {
+		return null;
 	}
 
 	const blocked = coachBlockedReason(state, secondsLeft);
 	const stale = state.result !== null && !state.upToDate;
 
 	return (
-		<section
-			aria-labelledby="coach-heading"
-			className="card-surface mx-auto mt-5 max-w-[1500px] rounded-[18px] p-5 sm:p-6"
-		>
+		<section aria-labelledby={headingId} className={frame}>
 			<div className="flex flex-wrap items-start justify-between gap-4">
 				<div className="min-w-0 max-w-[640px]">
 					<div className="font-mono text-[11.5px] uppercase tracking-[0.18em] text-action/60">
 						Submission coach
 					</div>
 					<h2
-						id="coach-heading"
-						className="mt-1 text-[20px] leading-tight text-content-heading"
+						id={headingId}
+						className={cn(
+							"mt-1 leading-tight text-content-heading",
+							embedded ? "text-[16px]" : "text-[20px]",
+						)}
 					>
 						Check your project before review
 					</h2>

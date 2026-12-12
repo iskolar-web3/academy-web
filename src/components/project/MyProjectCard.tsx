@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
 import { useId, useState } from "react";
+import { CoachPanel } from "#/components/coach/CoachPanel";
 import { ProjectPipeline } from "#/components/project/ProjectPipeline";
 import { ReviewCheckPanel } from "#/components/project/ReviewCheckPanel";
 import { Button } from "#/components/ui/button";
@@ -25,7 +26,8 @@ import { cn } from "#/lib/utils";
  * Owned-project card for the student dashboard. Collapsed it is one compact row — a
  * rounded cover tile (the project image, or its hue gradient with an initial), title,
  * category/updated line, status badge and a chevron. Clicking the row expands the
- * details: lifecycle pipeline, returned note, submission tracker and contextual actions.
+ * details: lifecycle pipeline, returned note, the Submission Coach (drafts and returned
+ * projects), submission tracker and contextual actions.
  */
 export function MyProjectCard({ project }: { project: Project }) {
 	const [expanded, setExpanded] = useState(false);
@@ -118,6 +120,16 @@ export function MyProjectCard({ project }: { project: Project }) {
 						{project.returnedNote ? (
 							<div className="mt-3 rounded-[10px] border border-danger-bd bg-danger-bg px-3 py-2.5 text-[13px] leading-relaxed text-danger">
 								⚠ {project.returnedNote}
+							</div>
+						) : null}
+
+						{project.status === "draft" || project.status === "returned" ? (
+							<div className="mt-3">
+								<CoachPanel
+									projectId={project.id}
+									embedded
+									enabled={expanded}
+								/>
 							</div>
 						) : null}
 

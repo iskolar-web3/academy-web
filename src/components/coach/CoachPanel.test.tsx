@@ -11,16 +11,21 @@ import {
 
 const api = vi.hoisted(() => ({
 	state: null as unknown,
+	stateCalls: 0,
 	run: vi.fn(),
 }));
 
 vi.mock("#/lib/coach/api", async () => {
 	const { queryOptions } = await import("@tanstack/react-query");
 	return {
-		coachStateQuery: (projectId: string) =>
+		coachStateQuery: (projectId: string, enabled = true) =>
 			queryOptions({
 				queryKey: ["project", "coach", projectId],
-				queryFn: async () => api.state,
+				enabled,
+				queryFn: async () => {
+					api.stateCalls += 1;
+					return api.state;
+				},
 			}),
 		runCoachCheck: api.run,
 	};
@@ -168,5 +173,25 @@ describe("CoachPanel", () => {
 		expect(await screen.findByText(/You can check again in/)).toBeTruthy();
 		const button = screen.getByRole("button", { name: /check my submission/i });
 		expect((button as HTMLButtonElement).disabled).toBe(true);
+	});
+	it("embedded and not yet shown: renders nothing and requests nothing", async () => {
+		api.state = coachState();
+		api.stateCalls = 0;
+		const { container } = renderWith(
+			<CoachPanel projectId="p1" embedded enabled={false} />,
+		);
+
+		await new Promise((resolve) => setTimeout(resolve, 20));
+		expect(container.innerHTML).toBe("");
+		expect(api.stateCalls).toBe(0);
+	});
+
+	it("embedded and shown: renders the check button", async () => {
+		api.state = coachState();
+		renderWith(<CoachPanel projectId="p1" embedded />);
+
+		expect(
+			await screen.findByRole("button", { name: /check my submission/i }),
+		).toBeTruthy();
 	});
 });
