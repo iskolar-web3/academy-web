@@ -12,13 +12,14 @@ Let a student get feedback on a draft or returned project before submitting it f
 | `src/lib/coach/model.ts` | `coachStateSchema`, `coachResultSchema`, `COACH_CHECK_LABELS`, `coachBlockedReason()` | Parses the server's `CoachState`; says why the button is disabled (coach off, unchanged since the last check, no checks left, wait running). |
 | `src/lib/coach/api.ts` | `coachStateQuery()`, `runCoachCheck()` | `GET` / `POST /projects/:id/coach`. The query key sits under `["project", …]`, so every project mutation's invalidation refreshes it. |
 | `src/hooks/coach/useCoach.ts` | `useCoachState()`, `useRunCoachCheck()` | A successful check writes the new state into the cache; a refused or failed one refetches it to pick up the new counts and wait. |
-| `src/components/coach/CoachPanel.tsx` | `CoachPanel` | Card under the detail view: "Check my submission" / "Check again", checks left, the reviewer's note as an ordered fix list, each check (Looks good / Needs a fix + suggestion), suggested purpose and pitch with Copy, sponsor questions, and a notice when the project changed since the last check. |
+| `src/components/coach/CoachPanel.tsx` | `CoachPanel` | "Submission coach" heading and "Check my submission" / "Check again" button; the reviewer's note as an ordered fix list, only the checks that need a fix (issue + suggestion; "Nothing to fix." when all pass), suggested purpose and pitch with Copy, sponsor questions. The button is hidden while the project is unchanged since the last result; a one-line note marks feedback older than the last edit. |
 | `src/routes/student/projects/$projectId/index.tsx` | `ProjectDetail` | Renders `CoachPanel` for `draft` and `returned` projects only. |
 | `src/components/project/MyProjectCard.tsx` | `MyProjectCard` | Renders `CoachPanel embedded` under the returned note for `draft` and `returned` projects. The dashboard's only button for those statuses ("Continue draft" / "Resubmit") opens the edit form, so without this the coach was unreachable from the dashboard. `enabled={expanded}` keeps collapsed cards from requesting coach data. |
 
 ## Decisions & Trade-offs
 - **No request body.** The server checks the saved project, so the panel has no input of its own; the student edits and saves as usual, then checks.
-- **Button disabled while the project is unchanged** since the last result: the server would only return the cached answer.
+- **Button hidden while the project is unchanged** since the last result: the server would only return the cached answer.
+- **Passing checks are not shown**, and there is no explanatory copy or checks-left count: the panel shows only what the student needs to act on.
 - **Countdown runs in an effect** from `retryAfterSeconds` + `dataUpdatedAt`, so SSR and the first client render match.
 - **No relative "checked 5 minutes ago"** time: it would differ between server and client render.
 - **Not run automatically before "Submit for review"** — that would spend a check the student didn't ask for.

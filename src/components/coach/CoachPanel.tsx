@@ -1,4 +1,4 @@
-import { AlertTriangle, CheckCircle2, Sparkles } from "lucide-react";
+import { AlertTriangle, Sparkles } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { Button } from "#/components/ui/button";
 import { useCoachState, useRunCoachCheck } from "#/hooks/coach/useCoach";
@@ -37,37 +37,26 @@ function useCountdown(seconds: number, stamp: number): number {
 	return left;
 }
 
-function CheckRow({ check }: { check: CoachCheck }) {
-	const ok = check.status === "ok";
-	const Icon = ok ? CheckCircle2 : AlertTriangle;
-
+/** A check that needs a fix: what's wrong and what to do. Passing checks aren't shown. */
+function FixRow({ check }: { check: CoachCheck }) {
 	return (
-		<li
-			className={`flex gap-2.5 rounded-[10px] border px-3 py-2.5 ${ok ? "border-success-bd bg-success-bg/55" : "border-warning-bd bg-warning-bg/70"}`}
-		>
-			<Icon
-				className={`mt-0.5 size-4 flex-none ${ok ? "text-success" : "text-warning"}`}
+		<li className="flex gap-2.5 rounded-[10px] border border-warning-bd bg-warning-bg/70 px-3 py-2.5">
+			<AlertTriangle
+				className="mt-0.5 size-4 flex-none text-warning"
 				aria-hidden
 			/>
 			<div className="min-w-0 flex-1">
-				<div className="flex flex-wrap items-center gap-2">
-					<span className="text-[13.5px] text-content-heading">
-						{COACH_CHECK_LABELS[check.id]}
-					</span>
-					<span
-						className={`status-pill px-2 py-[2px] text-[10.5px] ${ok ? "status-pill--success" : "status-pill--warning"}`}
-					>
-						{ok ? "Looks good" : "Needs a fix"}
-					</span>
-				</div>
+				<span className="text-[13.5px] text-content-heading">
+					{COACH_CHECK_LABELS[check.id]}
+				</span>
 				{check.issue ? (
 					<p className="mt-1 text-[12.5px] leading-snug text-content-soft">
 						{check.issue}
 					</p>
 				) : null}
-				{!ok && check.suggestion ? (
+				{check.suggestion ? (
 					<p className="mt-1 text-[12.5px] leading-snug text-content-heading">
-						Try: {check.suggestion}
+						{check.suggestion}
 					</p>
 				) : null}
 			</div>
@@ -108,9 +97,10 @@ function CoachResultView({ result }: { result: CoachResult }) {
 		{ label: "Suggested purpose", text: result.rewrites.purpose },
 		{ label: "Suggested pitch", text: result.rewrites.pitch },
 	].filter((rewrite) => rewrite.text);
+	const fixes = result.checks.filter((check) => check.status === "fix");
 
 	return (
-		<div className="mt-5 grid gap-5">
+		<div className="mt-4 grid gap-5">
 			{result.returnedFixList.length > 0 ? (
 				<div>
 					<div className={sectionLabel}>From the reviewer's note</div>
@@ -122,15 +112,17 @@ function CoachResultView({ result }: { result: CoachResult }) {
 				</div>
 			) : null}
 
-			{result.checks.length > 0 ? (
+			{fixes.length > 0 ? (
 				<div>
-					<div className={sectionLabel}>Checks</div>
+					<div className={sectionLabel}>To fix</div>
 					<ul className="mt-2 grid gap-2">
-						{result.checks.map((check) => (
-							<CheckRow key={check.id} check={check} />
+						{fixes.map((check) => (
+							<FixRow key={check.id} check={check} />
 						))}
 					</ul>
 				</div>
+			) : result.returnedFixList.length === 0 ? (
+				<p className="text-[13.5px] text-content-soft">Nothing to fix.</p>
 			) : null}
 
 			{rewrites.length > 0 ? (
@@ -203,31 +195,25 @@ export function CoachPanel({
 
 	const blocked = coachBlockedReason(state, secondsLeft);
 	const stale = state.result !== null && !state.upToDate;
+	// Unchanged since the last check: the server would only repeat it, so offer no button.
+	const unchanged = state.result !== null && state.upToDate;
 
 	return (
 		<section aria-labelledby={headingId} className={frame}>
-			<div className="flex flex-wrap items-start justify-between gap-4">
-				<div className="min-w-0 max-w-[640px]">
-					<div className="font-mono text-[11.5px] uppercase tracking-[0.18em] text-action/60">
-						Submission coach
-					</div>
-					<h2
-						id={headingId}
-						className={cn(
-							"mt-1 leading-tight text-content-heading",
-							embedded ? "text-[16px]" : "text-[20px]",
-						)}
-					>
-						Check your project before review
-					</h2>
-					<p className="mt-1.5 text-[13.5px] leading-relaxed text-content-soft">
-						Feedback on your saved project. It suggests fixes; it doesn't decide
-						whether your project is approved.
-					</p>
-				</div>
-				<div className="flex flex-col items-end gap-1.5">
+			<div className="flex flex-wrap items-center justify-between gap-3">
+				<h2
+					id={headingId}
+					className={cn(
+						"leading-tight text-content-heading",
+						embedded ? "text-[16px]" : "text-[20px]",
+					)}
+				>
+					Submission coach
+				</h2>
+				{unchanged ? null : (
 					<Button
 						type="button"
+						size={embedded ? "sm" : "default"}
 						disabled={blocked !== null || run.isPending}
 						onClick={() =>
 							run.mutate(undefined, {
@@ -243,31 +229,20 @@ export function CoachPanel({
 								? "Check again"
 								: "Check my submission"}
 					</Button>
-					<p className="text-right text-[12px] text-content-faint">
-						{state.remaining.project} checks left for this project today
-					</p>
-				</div>
+				)}
 			</div>
 
-			{blocked && !run.isPending ? (
-				<p className="mt-3 text-[12.5px] text-content-faint">{blocked}</p>
+			{blocked && !unchanged && !run.isPending ? (
+				<p className="mt-2 text-[12.5px] text-content-faint">{blocked}</p>
 			) : null}
 
 			{stale ? (
-				<div className="mt-4 rounded-[10px] border border-info-bd bg-info-bg/65 px-3 py-2.5 text-[12.5px] text-content-heading">
-					You've changed the project since this check. Check again to update the
-					feedback.
-				</div>
+				<p className="mt-2 text-[12.5px] text-content-faint">
+					Project changed since this check.
+				</p>
 			) : null}
 
 			{state.result ? <CoachResultView result={state.result} /> : null}
-
-			{state.result ? (
-				<p className="mt-4 text-[11.5px] leading-relaxed text-content-faint">
-					The coach only rephrases what you wrote. Check the facts before you
-					use a suggestion.
-				</p>
-			) : null}
 		</section>
 	);
 }

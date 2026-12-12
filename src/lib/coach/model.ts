@@ -54,7 +54,8 @@ export const coachStateSchema = z.object({
 });
 export type CoachState = z.infer<typeof coachStateSchema>;
 
-/** Why the check button is disabled, or null when a check can start. */
+/** Why the check button is disabled, or null when a check can start. (An unchanged project
+ * hides the button instead; see CoachPanel.) */
 export function coachBlockedReason(
 	state: CoachState,
 	secondsLeft: number,
@@ -64,9 +65,6 @@ export function coachBlockedReason(
 	}
 	if (!state.eligible) {
 		return "The coach works on drafts and returned projects.";
-	}
-	if (state.result && state.upToDate) {
-		return "No changes since your last check. Edit and save the project to check again.";
 	}
 	if (state.remaining.project === 0) {
 		return "This project has used today's checks.";

@@ -76,12 +76,6 @@ describe("coachBlockedReason", () => {
 		expect(coachBlockedReason(coachState(), 0)).toBeNull();
 	});
 
-	it("blocks an unchanged project that already has a result", () => {
-		expect(
-			coachBlockedReason(coachState({ result: RESULT, upToDate: true }), 0),
-		).toMatch(/No changes since your last check/);
-	});
-
 	it("blocks when checks run out or a wait is pending", () => {
 		expect(
 			coachBlockedReason(
@@ -128,23 +122,37 @@ describe("CoachPanel", () => {
 		expect(
 			await screen.findByText("The purpose doesn't say who it helps."),
 		).toBeTruthy();
-		expect(
-			screen.getByText("Try: Name the classrooms it serves."),
-		).toBeTruthy();
+		expect(screen.getByText("Name the classrooms it serves.")).toBeTruthy();
+		// Passing checks are not shown.
+		expect(screen.queryByText("Links")).toBeNull();
 		expect(
 			screen.getByText("Reach rural classrooms without internet."),
 		).toBeTruthy();
 		expect(screen.getByText("How many classrooms have tried it?")).toBeTruthy();
-		expect(screen.getByText(/7 checks left/)).toBeTruthy();
 		expect(api.run).toHaveBeenCalledWith("p1");
 	});
 
-	it("disables the button when nothing changed since the last check", async () => {
+	it("hides the button when nothing changed since the last check", async () => {
 		api.state = coachState({ result: RESULT, upToDate: true });
 		renderWith(<CoachPanel projectId="p1" />);
 
-		const button = await screen.findByRole("button", { name: /check again/i });
-		expect((button as HTMLButtonElement).disabled).toBe(true);
+		expect(
+			await screen.findByText("The purpose doesn't say who it helps."),
+		).toBeTruthy();
+		expect(screen.queryByRole("button", { name: /check/i })).toBeNull();
+	});
+
+	it("says nothing to fix when every check passes", async () => {
+		api.state = coachState({
+			result: {
+				...RESULT,
+				checks: [{ id: "links", status: "ok", issue: "", suggestion: "" }],
+			},
+			upToDate: true,
+		});
+		renderWith(<CoachPanel projectId="p1" />);
+
+		expect(await screen.findByText("Nothing to fix.")).toBeTruthy();
 	});
 
 	it("flags feedback made before the latest edit", async () => {
@@ -152,7 +160,7 @@ describe("CoachPanel", () => {
 		renderWith(<CoachPanel projectId="p1" />);
 
 		expect(
-			await screen.findByText(/You've changed the project since this check/),
+			await screen.findByText("Project changed since this check."),
 		).toBeTruthy();
 		const button = screen.getByRole("button", { name: /check again/i });
 		expect((button as HTMLButtonElement).disabled).toBe(false);
