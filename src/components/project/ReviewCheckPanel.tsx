@@ -146,11 +146,7 @@ export function ReviewEvidenceChips({
 	max?: number;
 }) {
 	const checks = buildReviewChecks(project)
-		.filter((check) =>
-			["demo", "ownership"].includes(
-				check.id,
-			),
-		)
+		.filter((check) => ["demo", "ownership"].includes(check.id))
 		.slice(0, max);
 
 	return (
