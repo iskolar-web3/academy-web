@@ -49,6 +49,7 @@ Before a phase ships, its **planned** scope (FE slices, files to create/affect, 
 | 16 | `16-admin-add-grant.md` | 🔨 In progress | 2026-11-01 | PRD FR-G3; ADM-02 |
 | 17 | `17-signup-marketing-opt-in.md` | Done | 2026-11-14 | Optional signup email collection and persisted Settings consent management |
 | 18 | `18-admin-product-metrics.md` | 🔨 In progress | 2026-11-22 | PRD FR-AD5; ADM-06 |
+| 19 | `19-submission-coach.md` | 🔨 In progress (panel done; live check pending) | 2026-12-12 | Submission Coach prompt + implementation notes |
 
 > **Numbering note (2026-07-24 documentation pass):** phase numbers `05`–`10` follow product-phase
 > order (Foundation → Submission → Review → Discovery & Contact → Grants & Funding →

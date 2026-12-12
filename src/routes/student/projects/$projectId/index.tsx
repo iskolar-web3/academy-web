@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+import { CoachPanel } from "#/components/coach/CoachPanel";
 import { ProjectDetailView } from "#/components/project/ProjectDetailView";
 import { ProjectStatusBadge } from "#/components/project/ProjectStatusBadge";
 import { ConfirmActionDialog } from "#/components/ui/ConfirmActionDialog";
@@ -15,7 +16,8 @@ import { toast } from "#/lib/toast";
 /**
  * Owner project view (STU-09/10/11) — the design-template PROJECT DETAIL (`ProjectDetailView`)
  * with the owner's manage card in the side rail: status, the returned note, and the
- * lifecycle actions available for the current status.
+ * lifecycle actions available for the current status. Drafts and returned projects also get
+ * the Submission Coach below the detail card.
  */
 export const Route = createFileRoute("/student/projects/$projectId/")({
 	component: ProjectDetail,
@@ -144,6 +146,9 @@ function ProjectDetail() {
 				Dashboard
 			</Link>
 			<ProjectDetailView project={project} viewer="owner" manage={manage} />
+			{project.status === "draft" || project.status === "returned" ? (
+				<CoachPanel projectId={project.id} />
+			) : null}
 			<ConfirmActionDialog
 				open={confirmAction !== null}
 				onClose={() => setConfirmAction(null)}

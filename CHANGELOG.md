@@ -11,16 +11,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - GitHub Actions CI that runs typecheck, lint, tests, build, and a dependency audit on every push and pull request.
 - The admin Metrics tab is now a product dashboard grouped into Users, Projects, Engagement, and Revenue, with a weekly change on each card. It is the first tab and opens by default.
+- Submission Coach on the page of a draft or returned project. "Check my submission" gets feedback on the saved project: each check marked "Looks good" or "Needs a fix" with a suggestion, suggested rewrites of the purpose and pitch with a Copy button, questions a sponsor might still ask, and for a returned project the reviewer's note as an ordered fix list. The panel shows how many checks are left today, disables the button while the project is unchanged since the last check or a wait is running, and says when the project has changed since the feedback was made.
+- "Oldest" sort on Discover.
 
 ### Changed
 
 - Updated dependencies.
 - A project image and a purpose are now required to submit a project. The one-line pitch is optional and lives under "Additional Details". The required fields share one layout: the image on the left and the title, purpose, category and type on the right, with the same labels and inline errors.
 - Project cards fall back to the purpose when a project has no one-line pitch, and the detail page and review modal skip the pitch section when it is empty.
+- Submitted and under-review projects can now be edited too, once per day. The project card and page show when the next edit is possible, and the edit page explains the limit instead of opening the form.
+- Projects on the student dashboard are now compact rows that expand on click, and published projects no longer show the progress pipeline.
+- The review panel shows how many checks are accepted, awaiting review or need action.
+- The submission tracker no longer lists the repository and supporting-document checks.
+- The student dashboard no longer shows the evidence summary across projects and grants, and Settings no longer shows the inactive "Account & security" and "Privacy & visibility" entries.
 
 ### Fixed
 
 - Do not accept .webp files since the server won't accept them.
+- The profile edit form shows the uploaded avatar instead of initials.
 
 ## [0.2.0] - 2026-10-09
 
