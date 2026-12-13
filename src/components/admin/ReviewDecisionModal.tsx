@@ -21,6 +21,7 @@ import {
 } from "#/lib/project/helper";
 import type { Project } from "#/lib/project/model";
 import { PROJECT_TYPE_LABELS as TYPE_LABEL } from "#/lib/project/model";
+import { currentDraftNote, withDraftNote } from "#/lib/review/returnNote";
 import { toast } from "#/lib/toast";
 
 /**
@@ -32,8 +33,9 @@ import { toast } from "#/lib/toast";
  * ✕ / backdrop / Escape.
  *
  * The Review Assistant panel sits under the automated evidence. Its draft return note is only
- * ever a draft: "Use as return note" (or opening an empty return note) puts it in the note
- * box, where the admin edits it before confirming.
+ * ever a draft: "Use as return note" adds it to the note box (after anything the admin already
+ * typed), and opening an empty return note starts from it only when the notes match the saved
+ * submission. The admin edits it before confirming.
  */
 
 const MVP_LINKS = [
@@ -66,7 +68,7 @@ export function ReviewDecisionModal({
 	const { decide } = useReviewDecision();
 	const verification = useReviewVerification(project.id);
 	const assistant = useReviewAssistant(project.id);
-	const draftNote = assistant.data?.result?.draftReturnNote ?? "";
+	const draftNote = currentDraftNote(assistant.data);
 	const noteRef = useRef<HTMLTextAreaElement>(null);
 	const [returning, setReturning] = useState(false);
 	const [note, setNote] = useState("");
@@ -150,6 +152,11 @@ export function ReviewDecisionModal({
 		}
 		// After the note box renders.
 		setTimeout(() => noteRef.current?.focus(), 0);
+	};
+
+	const applyDraft = (draft: string) => {
+		const next = withDraftNote(note, draft);
+		openReturn(next === note ? "" : next);
 	};
 
 	return (
@@ -264,7 +271,7 @@ export function ReviewDecisionModal({
 						<ReviewAssistantPanel
 							projectId={project.id}
 							state={assistant.data}
-							onUseDraft={openReturn}
+							onUseDraft={applyDraft}
 						/>
 					</div>
 
