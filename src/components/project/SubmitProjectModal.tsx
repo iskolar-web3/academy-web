@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Code, MonitorPlay, Play, Upload, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
+import { CoachPanel } from "#/components/coach/CoachPanel";
 import { Button } from "#/components/ui/button";
 import { Checkbox } from "#/components/ui/checkbox";
 import {
@@ -167,7 +168,12 @@ export function SubmitProjectModal({
 	}, [localDraftKey, reset]);
 
 	useEffect(() => {
-		if (!localDraftKey) {
+		// Once this window has saved a draft on the server (Save draft with invites, or a
+		// coach check), the local copy would only resurface as a duplicate project.
+		if (!localDraftKey || savedId) {
+			if (localDraftKey && savedId) {
+				window.localStorage.removeItem(localDraftKey);
+			}
 			return;
 		}
 		const subscription = form.watch((values) => {
@@ -177,7 +183,7 @@ export function SubmitProjectModal({
 			);
 		});
 		return () => subscription.unsubscribe();
-	}, [form, localDraftKey]);
+	}, [form, localDraftKey, savedId]);
 	const { fields, append, remove } = useFieldArray({
 		control,
 		name: "members",
@@ -483,6 +489,29 @@ export function SubmitProjectModal({
 		} catch (err) {
 			toast.error(err instanceof Error ? err.message : "Something went wrong.");
 		}
+	};
+
+	// The coach reads the saved project, so the Confirm step's check saves the form as a draft
+	// first (creating it on the first check) and returns its id. A picked thesis file is
+	// uploaded too, since the coach checks whether one is on file; the image isn't needed.
+	const coachEligible =
+		!current || current.status === "draft" || current.status === "returned";
+	const saveForCoach = async (): Promise<string> => {
+		const input = formToProjectInput(getValues());
+		let id: string;
+		if (current) {
+			await update.mutateAsync({ id: current.id, input });
+			id = current.id;
+		} else {
+			const created = await create.mutateAsync(input);
+			setSavedId(created.id);
+			id = created.id;
+		}
+		if (thesisFile) {
+			await uploadThesis.mutateAsync({ id, file: thesisFile });
+			setThesisFile(null);
+		}
+		return id;
 	};
 
 	const onSaveDraft = async (invite = false) => {
@@ -1130,6 +1159,13 @@ export function SubmitProjectModal({
 										))}
 									</ul>
 								</div>
+							) : null}
+							{coachEligible ? (
+								<CoachPanel
+									projectId={current?.id ?? null}
+									embedded
+									prepare={saveForCoach}
+								/>
 							) : null}
 						</div>
 					) : null}

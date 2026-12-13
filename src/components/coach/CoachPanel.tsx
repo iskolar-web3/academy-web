@@ -151,26 +151,35 @@ function CoachResultView({ result }: { result: CoachResult }) {
  * Submission Coach (owner view of a draft or returned project). Checks the project as SAVED;
  * the server enforces the limits and the client only mirrors them on the button.
  *
- * `embedded` renders it as an inset panel (inside a dashboard project card) instead of a
+ * `embedded` renders it as an inset panel (dashboard card, submit window) instead of a
  * page-level card; `enabled` holds the request until the panel is actually shown.
+ * `prepare` (the submit window) saves the form first and returns the project id, which may
+ * not exist before that first save; with it the button is always offered, because the form
+ * can hold edits the server hasn't seen.
  */
 export function CoachPanel({
 	projectId,
 	embedded = false,
 	enabled = true,
+	prepare,
 }: {
-	projectId: string;
+	projectId: string | null;
 	embedded?: boolean;
 	enabled?: boolean;
+	prepare?: () => Promise<string>;
 }) {
 	const headingId = useId();
+	const [preparing, setPreparing] = useState(false);
+	// The id `prepare` returned: a new project has none until its first save.
+	const [preparedId, setPreparedId] = useState<string | null>(null);
+	const activeId = projectId ?? preparedId;
 	const {
 		data: state,
 		dataUpdatedAt,
 		isPending,
 		isError,
-	} = useCoachState(projectId, enabled);
-	const run = useRunCoachCheck(projectId);
+	} = useCoachState(activeId ?? "", enabled && activeId !== null);
+	const run = useRunCoachCheck();
 	const secondsLeft = useCountdown(
 		state?.retryAfterSeconds ?? 0,
 		dataUpdatedAt,
@@ -188,15 +197,43 @@ export function CoachPanel({
 		);
 	}
 
-	// Still loading, or held back by `enabled`.
-	if (isPending) {
+	// Still loading, or held back by `enabled`. In the submit window the panel stays up while
+	// a just-saved project's state loads, so it doesn't vanish mid-check.
+	if (activeId !== null && isPending && !prepare) {
 		return null;
 	}
 
-	const blocked = coachBlockedReason(state, secondsLeft);
-	const stale = state.result !== null && !state.upToDate;
+	const busy = preparing || run.isPending;
+	const blocked = state ? coachBlockedReason(state, secondsLeft) : null;
+	const result = state?.result ?? null;
+	const stale = !prepare && result !== null && state?.upToDate === false;
 	// Unchanged since the last check: the server would only repeat it, so offer no button.
-	const unchanged = state.result !== null && state.upToDate;
+	const unchanged = !prepare && result !== null && state?.upToDate === true;
+
+	const check = async () => {
+		let id = activeId;
+		if (prepare) {
+			setPreparing(true);
+			try {
+				id = await prepare();
+				setPreparedId(id);
+			} catch (error) {
+				toast.error(
+					error instanceof Error ? error.message : "Could not save the draft.",
+				);
+				return;
+			} finally {
+				setPreparing(false);
+			}
+		}
+		if (!id) {
+			return;
+		}
+		run.mutate(id, {
+			onSuccess: ({ message }) => toast.success(message),
+			onError: (error) => toast.error(error.message),
+		});
+	};
 
 	return (
 		<section aria-labelledby={headingId} className={frame}>
@@ -214,25 +251,20 @@ export function CoachPanel({
 					<Button
 						type="button"
 						size={embedded ? "sm" : "default"}
-						disabled={blocked !== null || run.isPending}
-						onClick={() =>
-							run.mutate(undefined, {
-								onSuccess: ({ message }) => toast.success(message),
-								onError: (error) => toast.error(error.message),
-							})
-						}
+						disabled={blocked !== null || busy}
+						onClick={check}
 					>
 						<Sparkles className="size-4" aria-hidden />
-						{run.isPending
+						{busy
 							? "Checking…"
-							: state.result
+							: result
 								? "Check again"
 								: "Check my submission"}
 					</Button>
 				)}
 			</div>
 
-			{blocked && !unchanged && !run.isPending ? (
+			{blocked && !unchanged && !busy ? (
 				<p className="mt-2 text-[12.5px] text-content-faint">{blocked}</p>
 			) : null}
 
@@ -242,7 +274,7 @@ export function CoachPanel({
 				</p>
 			) : null}
 
-			{state.result ? <CoachResultView result={state.result} /> : null}
+			{result ? <CoachResultView result={result} /> : null}
 		</section>
 	);
 }

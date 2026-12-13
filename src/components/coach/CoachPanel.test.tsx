@@ -202,4 +202,40 @@ describe("CoachPanel", () => {
 			await screen.findByRole("button", { name: /check my submission/i }),
 		).toBeTruthy();
 	});
+	it("in the submit window, saves first and checks the saved project", async () => {
+		api.state = coachState();
+		api.run.mockResolvedValue({
+			message: "Check complete.",
+			state: coachState({ result: RESULT, upToDate: true }),
+		});
+		const prepare = vi.fn(async () => "new-id");
+		renderWith(<CoachPanel projectId={null} embedded prepare={prepare} />);
+
+		fireEvent.click(
+			await screen.findByRole("button", { name: /check my submission/i }),
+		);
+
+		expect(
+			await screen.findByText("The purpose doesn't say who it helps."),
+		).toBeTruthy();
+		expect(prepare).toHaveBeenCalledTimes(1);
+		expect(api.run).toHaveBeenCalledWith("new-id");
+		// The form may hold unsaved edits, so the button stays.
+		expect(screen.getByRole("button", { name: /check again/i })).toBeTruthy();
+	});
+
+	it("in the submit window, a failed save runs no check", async () => {
+		const prepare = vi.fn(async () => {
+			throw new Error("Could not save.");
+		});
+		renderWith(<CoachPanel projectId={null} embedded prepare={prepare} />);
+
+		fireEvent.click(
+			await screen.findByRole("button", { name: /check my submission/i }),
+		);
+
+		await screen.findByRole("button", { name: /check my submission/i });
+		expect(prepare).toHaveBeenCalledTimes(1);
+		expect(api.run).not.toHaveBeenCalled();
+	});
 });

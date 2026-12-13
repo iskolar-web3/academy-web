@@ -14,6 +14,7 @@ Let a student get feedback on a draft or returned project before submitting it f
 | `src/hooks/coach/useCoach.ts` | `useCoachState()`, `useRunCoachCheck()` | A successful check writes the new state into the cache; a refused or failed one refetches it to pick up the new counts and wait. |
 | `src/components/coach/CoachPanel.tsx` | `CoachPanel` | "Submission coach" heading and "Check my submission" / "Check again" button; the reviewer's note as an ordered fix list, only the checks that need a fix (issue + suggestion; "Nothing to fix." when all pass), suggested purpose and pitch with Copy, sponsor questions. The button is hidden while the project is unchanged since the last result; a one-line note marks feedback older than the last edit. |
 | `src/routes/student/projects/$projectId/index.tsx` | `ProjectDetail` | Renders `CoachPanel` for `draft` and `returned` projects only. |
+| `src/components/project/SubmitProjectModal.tsx` | `saveForCoach()`, `coachEligible` | Confirm step shows `CoachPanel embedded prepare={saveForCoach}` for new, draft and returned projects. `saveForCoach` saves the form (creating the draft on the first check), uploads a picked thesis PDF, and returns the id. Local autosave stops once the window has a server draft, so the local copy can't come back as a duplicate project. |
 | `src/components/project/MyProjectCard.tsx` | `MyProjectCard` | Renders `CoachPanel embedded` under the returned note for `draft` and `returned` projects. The dashboard's only button for those statuses ("Continue draft" / "Resubmit") opens the edit form, so without this the coach was unreachable from the dashboard. `enabled={expanded}` keeps collapsed cards from requesting coach data. |
 
 ## Decisions & Trade-offs
@@ -22,7 +23,8 @@ Let a student get feedback on a draft or returned project before submitting it f
 - **Passing checks are not shown**, and there is no explanatory copy or checks-left count: the panel shows only what the student needs to act on.
 - **Countdown runs in an effect** from `retryAfterSeconds` + `dataUpdatedAt`, so SSR and the first client render match.
 - **No relative "checked 5 minutes ago"** time: it would differ between server and client render.
-- **Not run automatically before "Submit for review"** — that would spend a check the student didn't ask for.
+- **In the submit window, checking saves first.** The coach reads only saved projects, and a new project has no id until its first save. There the button is always offered, since the form can hold edits the server hasn't seen; an unchanged save is answered from the cache for free.
+- **Not run automatically before "Submit project"**: that would spend a check the student didn't ask for.
 - **No API key on the web side.** The key lives only in the server's `ANTHROPIC_API_KEY_SUBMISSION_COACH`.
 
 ## Verification
@@ -30,8 +32,8 @@ Let a student get feedback on a draft or returned project before submitting it f
 |---|---|
 | `tsc --noEmit` | ✅ |
 | `biome check` on the changed files | ✅ |
-| `vitest run src/components/coach` (blocked reasons; run and render feedback; disabled when unchanged; stale notice; refetch after a refused check; embedded panel loads only when shown) | ✅ 10 passed |
-| `vitest run` (whole suite) | ✅ 54 passed |
+| `vitest run src/components/coach` (blocked reasons; run and render feedback; disabled when unchanged; stale notice; refetch after a refused check; embedded panel loads only when shown; submit window saves then checks, failed save runs no check) | ✅ 12 passed |
+| `vitest run` (whole suite) | ✅ 56 passed |
 | `vite build` | ✅ |
 | Live check against the server with a real key | ⏳ pending key |
 
