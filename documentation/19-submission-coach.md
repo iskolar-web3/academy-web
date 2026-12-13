@@ -32,10 +32,12 @@ Let a student get feedback on a draft or returned project before submitting it f
 |---|---|
 | `tsc --noEmit` | ✅ |
 | `biome check` on the changed files | ✅ |
-| `vitest run src/components/coach` (blocked reasons; run and render feedback; disabled when unchanged; stale notice; refetch after a refused check; embedded panel loads only when shown; submit window saves then checks, failed save runs no check) | ✅ 12 passed |
-| `vitest run` (whole suite) | ✅ 56 passed |
+| `vitest run src/components/coach` (blocked reasons; run and render feedback; disabled when unchanged; stale notice; refetch after a refused check; embedded panel loads only when shown; submit window saves then checks, failed save runs no check) | ✅ 13 passed |
+| `vitest run` (whole suite) | ✅ 57 passed |
 | `vite build` | ✅ |
 | Live check against the server with a real key | ⏳ pending key |
 
 ## Open Items
+
+- **Claude logo asset.** `PoweredByClaude` (in `CoachPanel.tsx`) loads `public/brand/claude-logo.svg`. Add Anthropic's official mark there; until then only the "Powered by Claude" text shows. Use of the logo follows Anthropic's brand guidelines.
 - Live check with a real key once the Console workspace and spend limit are set up.

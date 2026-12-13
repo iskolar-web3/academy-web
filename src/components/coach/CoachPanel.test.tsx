@@ -238,4 +238,10 @@ describe("CoachPanel", () => {
 		expect(prepare).toHaveBeenCalledTimes(1);
 		expect(api.run).not.toHaveBeenCalled();
 	});
+	it("credits Claude", async () => {
+		api.state = coachState();
+		renderWith(<CoachPanel projectId="p1" />);
+
+		expect(await screen.findByText("Powered by Claude")).toBeTruthy();
+	});
 });

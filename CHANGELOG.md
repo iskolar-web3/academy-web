@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - GitHub Actions CI that runs typecheck, lint, tests, build, and a dependency audit on every push and pull request.
 - The admin Metrics tab is now a product dashboard grouped into Users, Projects, Engagement, and Revenue, with a weekly change on each card. It is the first tab and opens by default.
-- Submission Coach for draft and returned projects: in the Confirm step of the submit window (checking saves the form as a draft first), in the expanded project card on the student dashboard, and on the project page. "Check my submission" gets feedback on the saved project: what needs fixing and how, suggested rewrites of the purpose and pitch with a Copy button, questions a sponsor might still ask, and for a returned project the reviewer's note as an ordered fix list. The button is hidden while the project is unchanged since the last check.
+- Submission Coach for draft and returned projects: in the Confirm step of the submit window (checking saves the form as a draft first), in the expanded project card on the student dashboard, and on the project page. "Check my submission" gets feedback on the saved project: what needs fixing and how, suggested rewrites of the purpose and pitch with a Copy button, questions a sponsor might still ask, and for a returned project the reviewer's note as an ordered fix list. The button is hidden while the project is unchanged since the last check. The panel shows "Powered by Claude".
 - "Oldest" sort on Discover.
 
 ### Changed

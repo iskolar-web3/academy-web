@@ -148,6 +148,30 @@ function CoachResultView({ result }: { result: CoachResult }) {
 }
 
 /**
+ * Attribution for the model behind the coach. The mark is Anthropic's official Claude logo,
+ * served from public/brand/ (not redrawn here); until that file exists the text stands alone.
+ */
+function PoweredByClaude() {
+	const [logoFailed, setLogoFailed] = useState(false);
+
+	return (
+		<span className="inline-flex items-center gap-1.5 text-[11.5px] text-content-faint">
+			Powered by Claude
+			{logoFailed ? null : (
+				<img
+					src="/brand/claude-logo.svg"
+					alt=""
+					width={14}
+					height={14}
+					className="size-3.5"
+					onError={() => setLogoFailed(true)}
+				/>
+			)}
+		</span>
+	);
+}
+
+/**
  * Submission Coach (owner view of a draft or returned project). Checks the project as SAVED;
  * the server enforces the limits and the client only mirrors them on the button.
  *
@@ -238,15 +262,18 @@ export function CoachPanel({
 	return (
 		<section aria-labelledby={headingId} className={frame}>
 			<div className="flex flex-wrap items-center justify-between gap-3">
-				<h2
-					id={headingId}
-					className={cn(
-						"leading-tight text-content-heading",
-						embedded ? "text-[16px]" : "text-[20px]",
-					)}
-				>
-					Submission coach
-				</h2>
+				<div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+					<h2
+						id={headingId}
+						className={cn(
+							"leading-tight text-content-heading",
+							embedded ? "text-[16px]" : "text-[20px]",
+						)}
+					>
+						Submission coach
+					</h2>
+					<PoweredByClaude />
+				</div>
 				{unchanged ? null : (
 					<Button
 						type="button"
