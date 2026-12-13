@@ -39,5 +39,5 @@ Let a student get feedback on a draft or returned project before submitting it f
 
 ## Open Items
 
-- **Claude logo asset.** `PoweredByClaude` (in `CoachPanel.tsx`) loads `public/brand/claude-logo.svg`. Add Anthropic's official mark there; until then only the "Powered by Claude" text shows. Use of the logo follows Anthropic's brand guidelines.
+- ~~Claude logo asset~~ — done 2026-12-13: `public/brand/claude-logo.svg` (the Claude mark already used by iskolar-main's `public/ecosystem/claude.svg`, filled Claude orange `#D97757`). `PoweredByClaude` (`src/components/coach/PoweredByClaude.tsx`, shared with the Review Assistant) renders "Powered by ✳ Claude". Use of the logo follows Anthropic's brand guidelines.
 - Live check with a real key once the Console workspace and spend limit are set up.

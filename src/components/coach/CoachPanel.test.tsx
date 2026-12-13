@@ -242,6 +242,12 @@ describe("CoachPanel", () => {
 		api.state = coachState();
 		renderWith(<CoachPanel projectId="p1" />);
 
-		expect(await screen.findByText("Powered by Claude")).toBeTruthy();
+		const label = await screen.findByText(
+			(_, el) =>
+				el?.tagName === "SPAN" && el.textContent === "Powered by Claude",
+		);
+		expect(
+			label.querySelector('img[src="/brand/claude-logo.svg"]'),
+		).toBeTruthy();
 	});
 });

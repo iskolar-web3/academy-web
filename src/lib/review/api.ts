@@ -5,7 +5,12 @@ import {
 	type ProjectVerificationCheck,
 	projectVerificationListSchema,
 } from "#/lib/project/verification";
-import type { ModerationInput, ReviewDecisionInput } from "#/lib/review/model";
+import {
+	type ModerationInput,
+	type ReviewAssistantState,
+	type ReviewDecisionInput,
+	reviewAssistantStateSchema,
+} from "#/lib/review/model";
 
 /**
  * Review API — calls the `review` slice on academy-server (contract in that repo's
@@ -36,6 +41,40 @@ export function reviewVerificationQuery(id: string) {
 			return projectVerificationListSchema.parse(res.data);
 		},
 	});
+}
+
+/**
+ * Latest Review Assistant notes for a submission, and whether they match the project and its
+ * automated checks as they are now. `GET /admin/review/:id/assistant`.
+ */
+export function reviewAssistantQuery(id: string) {
+	return queryOptions({
+		queryKey: ["review", "assistant", id] as const,
+		queryFn: async (): Promise<ReviewAssistantState> => {
+			const res = await apiFetch<ApiEnvelope<unknown>>(
+				`/admin/review/${id}/assistant`,
+			);
+			return reviewAssistantStateSchema.parse(res.data);
+		},
+	});
+}
+
+/**
+ * Prepare notes from the saved project. `POST /admin/review/:id/assistant`, no body. An
+ * unchanged project is answered from the stored notes; a refused or failed run throws with
+ * the server's message.
+ */
+export async function runReviewAssistant(
+	id: string,
+): Promise<{ message: string; state: ReviewAssistantState }> {
+	const res = await apiFetch<ApiEnvelope<unknown>>(
+		`/admin/review/${id}/assistant`,
+		{ method: "POST" },
+	);
+	return {
+		message: res.message,
+		state: reviewAssistantStateSchema.parse(res.data),
+	};
 }
 
 /** Published projects available to moderate (ADM-05). `GET /admin/moderation/projects`. */
