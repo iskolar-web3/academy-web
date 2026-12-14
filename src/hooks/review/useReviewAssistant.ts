@@ -6,7 +6,11 @@ export function useReviewAssistant(projectId: string) {
 	return useQuery(reviewAssistantQuery(projectId));
 }
 
-/** Prepares notes for the project id passed to `mutate`; success writes the new state into the cache. */
+/**
+ * Prepares notes for the project id passed to `mutate`; success writes the new state into the
+ * cache. A failure refetches it, because the server may have saved a result or changed what is
+ * available (a limit, another admin's run) even when this call failed.
+ */
 export function useRunReviewAssistant() {
 	const qc = useQueryClient();
 
@@ -14,6 +18,11 @@ export function useRunReviewAssistant() {
 		mutationFn: (projectId: string) => runReviewAssistant(projectId),
 		onSuccess: ({ state }, projectId) => {
 			qc.setQueryData(reviewAssistantQuery(projectId).queryKey, state);
+		},
+		onError: (_error, projectId) => {
+			qc.invalidateQueries({
+				queryKey: reviewAssistantQuery(projectId).queryKey,
+			});
 		},
 	});
 }

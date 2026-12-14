@@ -105,8 +105,9 @@ function CoachResultView({ result }: { result: CoachResult }) {
 				<div>
 					<div className={sectionLabel}>From the reviewer's note</div>
 					<ol className="mt-2 list-decimal space-y-1 pl-5 text-[13.5px] text-content-heading">
-						{result.returnedFixList.map((fix) => (
-							<li key={fix}>{fix}</li>
+						{result.returnedFixList.map((fix, index) => (
+							// biome-ignore lint/suspicious/noArrayIndexKey: model text can repeat; the list never reorders.
+							<li key={index}>{fix}</li>
 						))}
 					</ol>
 				</div>
@@ -116,8 +117,9 @@ function CoachResultView({ result }: { result: CoachResult }) {
 				<div>
 					<div className={sectionLabel}>To fix</div>
 					<ul className="mt-2 grid gap-2">
-						{fixes.map((check) => (
-							<FixRow key={check.id} check={check} />
+						{fixes.map((check, index) => (
+							// biome-ignore lint/suspicious/noArrayIndexKey: model text can repeat; the list never reorders.
+							<FixRow key={index} check={check} />
 						))}
 					</ul>
 				</div>
@@ -137,8 +139,9 @@ function CoachResultView({ result }: { result: CoachResult }) {
 				<div>
 					<div className={sectionLabel}>A sponsor might still ask</div>
 					<ul className="mt-2 list-disc space-y-1 pl-5 text-[13.5px] text-content-soft">
-						{result.sponsorQuestions.map((question) => (
-							<li key={question}>{question}</li>
+						{result.sponsorQuestions.map((question, index) => (
+							// biome-ignore lint/suspicious/noArrayIndexKey: model text can repeat; the list never reorders.
+							<li key={index}>{question}</li>
 						))}
 					</ul>
 				</div>

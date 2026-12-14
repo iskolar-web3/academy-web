@@ -20,6 +20,31 @@ export interface ApiEnvelope<T> {
 	data: T;
 }
 
+/**
+ * Reads the response body. A body that isn't JSON (a gateway or proxy error page, a cut-off
+ * response) becomes `HTTP <status>` when the request failed, instead of a JSON syntax error
+ * the user can't act on.
+ */
+export async function readEnvelope<T>(res: Response): Promise<T> {
+	const text = await res.text();
+	let body: unknown = null;
+	try {
+		body = text ? JSON.parse(text) : null;
+	} catch {
+		if (!res.ok) {
+			throw new Error(`HTTP ${res.status}`);
+		}
+		throw new Error("The server sent a response the app could not read.");
+	}
+	if (!res.ok) {
+		const message = (body as { message?: unknown } | null)?.message;
+		throw new Error(
+			typeof message === "string" ? message : `HTTP ${res.status}`,
+		);
+	}
+	return body as T;
+}
+
 /** Base fetch wrapper — always sends the iSkolar SSO cookie. */
 export async function apiFetch<T>(
 	path: string,
@@ -30,12 +55,7 @@ export async function apiFetch<T>(
 		...init,
 		headers: { "Content-Type": "application/json", ...init?.headers },
 	});
-	const text = await res.text();
-	const body = text ? JSON.parse(text) : null;
-	if (!res.ok) {
-		throw new Error(body?.message ?? `HTTP ${res.status}`);
-	}
-	return body as T;
+	return readEnvelope<T>(res);
 }
 
 /**
@@ -52,12 +72,7 @@ export async function apiUpload<T>(
 		credentials: "include",
 		body: formData,
 	});
-	const text = await res.text();
-	const body = text ? JSON.parse(text) : null;
-	if (!res.ok) {
-		throw new Error(body?.message ?? `HTTP ${res.status}`);
-	}
-	return body as T;
+	return readEnvelope<T>(res);
 }
 
 /** Post-auth landing path for a role (null → onboarding). Used by guards + login. */

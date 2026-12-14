@@ -13,6 +13,9 @@ export type ReviewDecision = (typeof REVIEW_DECISIONS)[number];
 export const MODERATION_ACTIONS = ["unpublish", "flag"] as const;
 export type ModerationAction = (typeof MODERATION_ACTIONS)[number];
 
+/** The longest return note the server takes. */
+export const RETURN_NOTE_MAX_CHARS = 1000;
+
 /**
  * A review decision (ADM-04). Notes are required only on `return` — the sole resubmittable
  * outcome that needs feedback; approve publishes and reject is terminal.
@@ -20,7 +23,7 @@ export type ModerationAction = (typeof MODERATION_ACTIONS)[number];
 export const reviewDecisionSchema = z
 	.object({
 		decision: z.enum(REVIEW_DECISIONS),
-		note: z.string().max(1000).optional(),
+		note: z.string().max(RETURN_NOTE_MAX_CHARS).optional(),
 	})
 	.refine((d) => d.decision !== "return" || (d.note?.trim().length ?? 0) > 0, {
 		message: "Add a note so the student knows what to fix.",

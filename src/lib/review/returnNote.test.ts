@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { ReviewAssistantState } from "./model";
-import { currentDraftNote, withDraftNote } from "./returnNote";
+import { RETURN_NOTE_MAX_CHARS, type ReviewAssistantState } from "./model";
+import { currentDraftNote, fitsReturnNote, withDraftNote } from "./returnNote";
 
 const DRAFT = "Please say which classrooms have used it.";
 
@@ -41,5 +41,19 @@ describe("withDraftNote", () => {
 	it("does not add the draft twice", () => {
 		const once = withDraftNote("Fix the demo link.", DRAFT);
 		expect(withDraftNote(once, DRAFT)).toBe(once);
+	});
+});
+
+describe("fitsReturnNote", () => {
+	it("takes a note up to the server's limit, counted after trimming", () => {
+		const full = "a".repeat(RETURN_NOTE_MAX_CHARS);
+		expect(fitsReturnNote(full)).toBe(true);
+		expect(fitsReturnNote(` ${full}\n`)).toBe(true);
+		expect(fitsReturnNote(`${full}a`)).toBe(false);
+	});
+
+	it("catches a draft that no longer fits after a long note", () => {
+		const typed = "a".repeat(RETURN_NOTE_MAX_CHARS - 10);
+		expect(fitsReturnNote(withDraftNote(typed, DRAFT))).toBe(false);
 	});
 });

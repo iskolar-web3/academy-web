@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Review Assistant: "Use as return note" is no longer offered for notes written before the latest changes to the project. The panel says to prepare the notes again instead.
+- Review Assistant: the return note box stops at 1,000 characters, the most the server takes, and shows a counter. Adding the draft after a long note now says it doesn't fit instead of failing on confirm.
+- Review Assistant: after a failed run the panel reloads the notes, so it shows a result the server saved or a new wait.
+- Review Assistant and Submission Coach: lines the model repeats are all shown, without React key warnings.
+- A server or gateway error that isn't JSON (for example a timeout page during a long assistant run) now shows `HTTP <status>` instead of a JSON parsing error.
+
 ## [0.3.0] - 2026-12-14
 
 ### Added
