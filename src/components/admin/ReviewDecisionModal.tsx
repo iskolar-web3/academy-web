@@ -1,5 +1,5 @@
 import { Check, Code, MonitorPlay, Play, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { ReviewAssistantPanel } from "#/components/admin/ReviewAssistantPanel";
 import { ReviewCheckPanel } from "#/components/project/ReviewCheckPanel";
 import { Button } from "#/components/ui/button";
@@ -21,7 +21,12 @@ import {
 } from "#/lib/project/helper";
 import type { Project } from "#/lib/project/model";
 import { PROJECT_TYPE_LABELS as TYPE_LABEL } from "#/lib/project/model";
-import { currentDraftNote, withDraftNote } from "#/lib/review/returnNote";
+import { RETURN_NOTE_MAX_CHARS } from "#/lib/review/model";
+import {
+	currentDraftNote,
+	fitsReturnNote,
+	withDraftNote,
+} from "#/lib/review/returnNote";
 import { toast } from "#/lib/toast";
 
 /**
@@ -70,6 +75,7 @@ export function ReviewDecisionModal({
 	const assistant = useReviewAssistant(project.id);
 	const draftNote = currentDraftNote(assistant.data);
 	const noteRef = useRef<HTMLTextAreaElement>(null);
+	const noteCountId = useId();
 	const [returning, setReturning] = useState(false);
 	const [note, setNote] = useState("");
 	const [noteError, setNoteError] = useState(false);
@@ -156,6 +162,13 @@ export function ReviewDecisionModal({
 
 	const applyDraft = (draft: string) => {
 		const next = withDraftNote(note, draft);
+		if (!fitsReturnNote(next)) {
+			toast.error(
+				`The draft doesn't fit after your note (${RETURN_NOTE_MAX_CHARS} characters at most). Shorten your note first.`,
+			);
+			openReturn("");
+			return;
+		}
 		openReturn(next === note ? "" : next);
 	};
 
@@ -352,14 +365,26 @@ export function ReviewDecisionModal({
 									}
 								}}
 								rows={5}
+								maxLength={RETURN_NOTE_MAX_CHARS}
+								aria-describedby={noteCountId}
 								placeholder="Tell the student exactly what to fix before resubmitting."
 								className="w-full resize-none rounded-[10px] border border-line bg-surface-card px-[13px] py-2.5 text-[14px] text-content-heading outline-none transition-colors focus:border-action"
 							/>
-							{noteError ? (
-								<p className="mt-1.5 text-[12.5px] text-danger">
-									Add a note so the student knows what to fix.
+							<div className="mt-1.5 flex items-start justify-between gap-3">
+								{noteError ? (
+									<p className="text-[12.5px] text-danger">
+										Add a note so the student knows what to fix.
+									</p>
+								) : (
+									<span />
+								)}
+								<p
+									id={noteCountId}
+									className="flex-none text-[12px] text-content-faint tabular-nums"
+								>
+									{note.length} / {RETURN_NOTE_MAX_CHARS}
 								</p>
-							) : null}
+							</div>
 						</div>
 					) : null}
 

@@ -1,4 +1,4 @@
-import type { ReviewAssistantState } from "./model";
+import { RETURN_NOTE_MAX_CHARS, type ReviewAssistantState } from "./model";
 
 /**
  * The Review Assistant's draft return note, but only when its notes match the saved
@@ -23,4 +23,9 @@ export function withDraftNote(note: string, draft: string): string {
 		return note;
 	}
 	return `${note.trimEnd()}\n\n${draft}`;
+}
+
+/** Whether the server would take this return note (it saves the trimmed text). */
+export function fitsReturnNote(note: string): boolean {
+	return note.trim().length <= RETURN_NOTE_MAX_CHARS;
 }

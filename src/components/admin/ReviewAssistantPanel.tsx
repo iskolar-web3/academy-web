@@ -20,9 +20,11 @@ const SEVERITY_PILL: Record<IssueSeverity, string> = {
 
 function AssistantResultView({
 	result,
+	upToDate,
 	onUseDraft,
 }: {
 	result: ReviewAssistantResult;
+	upToDate: boolean;
 	onUseDraft: (note: string) => void;
 }) {
 	return (
@@ -30,8 +32,9 @@ function AssistantResultView({
 			<div>
 				<div className={sectionLabel}>Summary</div>
 				<ul className="mt-1.5 space-y-0.5 text-[13.5px] text-content-heading">
-					{result.summary.map((line) => (
-						<li key={line}>{line}</li>
+					{result.summary.map((line, index) => (
+						// biome-ignore lint/suspicious/noArrayIndexKey: model text can repeat; the list never reorders.
+						<li key={index}>{line}</li>
 					))}
 				</ul>
 			</div>
@@ -40,9 +43,10 @@ function AssistantResultView({
 				<div className={sectionLabel}>To verify</div>
 				{result.likelyIssues.length > 0 ? (
 					<ul className="mt-2 grid gap-2">
-						{result.likelyIssues.map((item) => (
+						{result.likelyIssues.map((item, index) => (
 							<li
-								key={`${item.severity}:${item.issue}`}
+								// biome-ignore lint/suspicious/noArrayIndexKey: model text can repeat; the list never reorders.
+								key={index}
 								className="rounded-[10px] border border-line bg-surface-card px-3 py-2.5"
 							>
 								<div className="flex items-start gap-2">
@@ -72,15 +76,22 @@ function AssistantResultView({
 				<div className="rounded-[10px] border border-line bg-surface-card p-3">
 					<div className="mb-1.5 flex items-center justify-between gap-2">
 						<span className={sectionLabel}>Draft return note</span>
-						<Button
-							type="button"
-							variant="secondary"
-							size="sm"
-							onClick={() => onUseDraft(result.draftReturnNote)}
-						>
-							Use as return note
-						</Button>
+						{upToDate ? (
+							<Button
+								type="button"
+								variant="secondary"
+								size="sm"
+								onClick={() => onUseDraft(result.draftReturnNote)}
+							>
+								Use as return note
+							</Button>
+						) : null}
 					</div>
+					{upToDate ? null : (
+						<p className="mb-1.5 text-[12.5px] text-content-faint">
+							Written before the latest changes. Prepare again to use it.
+						</p>
+					)}
 					<p className="whitespace-pre-wrap text-[13.5px] text-content-heading leading-relaxed">
 						{result.draftReturnNote}
 					</p>
@@ -167,7 +178,11 @@ export function ReviewAssistantPanel({
 			) : null}
 
 			{result ? (
-				<AssistantResultView result={result} onUseDraft={onUseDraft} />
+				<AssistantResultView
+					result={result}
+					upToDate={state.upToDate}
+					onUseDraft={onUseDraft}
+				/>
 			) : null}
 		</section>
 	);

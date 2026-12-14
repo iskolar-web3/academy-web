@@ -120,6 +120,41 @@ describe("ReviewAssistantPanel", () => {
 		expect(screen.getByRole("button", { name: /prepare again/i })).toBeTruthy();
 	});
 
+	it("keeps an out-of-date draft out of the note box", () => {
+		const onUseDraft = vi.fn();
+		renderWith(
+			<ReviewAssistantPanel
+				projectId="p1"
+				state={assistantState({ result: RESULT, upToDate: false })}
+				onUseDraft={onUseDraft}
+			/>,
+		);
+
+		expect(screen.getByText(RESULT.draftReturnNote)).toBeTruthy();
+		expect(
+			screen.queryByRole("button", { name: /use as return note/i }),
+		).toBeNull();
+		expect(screen.getByText(/prepare again to use it/i)).toBeTruthy();
+	});
+
+	it("shows repeated lines from the model", () => {
+		renderWith(
+			<ReviewAssistantPanel
+				projectId="p1"
+				state={assistantState({
+					result: {
+						...RESULT,
+						summary: ["Same line.", "Same line.", "Another line."],
+					},
+					upToDate: true,
+				})}
+				onUseDraft={() => {}}
+			/>,
+		);
+
+		expect(screen.getAllByText("Same line.")).toHaveLength(2);
+	});
+
 	it("has no draft section when there are no issues", () => {
 		renderWith(
 			<ReviewAssistantPanel
