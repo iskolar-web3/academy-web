@@ -56,3 +56,34 @@ export const platformMetricsSchema = z.object({
 	sections: z.array(metricSectionSchema),
 });
 export type PlatformMetrics = z.infer<typeof platformMetricsSchema>;
+
+/**
+ * Review Assistant wire shapes — mirror academy-server `src/review-assistant/model.ts`
+ * (`ReviewAssistantState`, `reviewAssistantResultSchema`). The assistant prepares a project for
+ * review (summary, likely issues, a draft return note); it never decides. The admin does.
+ */
+export const ISSUE_SEVERITIES = ["high", "medium", "low"] as const;
+export type IssueSeverity = (typeof ISSUE_SEVERITIES)[number];
+
+export const likelyIssueSchema = z.object({
+	severity: z.enum(ISSUE_SEVERITIES),
+	issue: z.string(),
+	evidence: z.string(),
+});
+export type LikelyIssue = z.infer<typeof likelyIssueSchema>;
+
+export const reviewAssistantResultSchema = z.object({
+	summary: z.array(z.string()),
+	likelyIssues: z.array(likelyIssueSchema),
+	draftReturnNote: z.string(),
+});
+export type ReviewAssistantResult = z.infer<typeof reviewAssistantResultSchema>;
+
+export const reviewAssistantStateSchema = z.object({
+	available: z.boolean(),
+	eligible: z.boolean(),
+	result: reviewAssistantResultSchema.nullable(),
+	checkedAt: z.string().nullable(),
+	upToDate: z.boolean(),
+});
+export type ReviewAssistantState = z.infer<typeof reviewAssistantStateSchema>;

@@ -1,5 +1,6 @@
 import { AlertTriangle, Sparkles } from "lucide-react";
 import { useEffect, useId, useState } from "react";
+import { PoweredByClaude } from "#/components/coach/PoweredByClaude";
 import { Button } from "#/components/ui/button";
 import { useCoachState, useRunCoachCheck } from "#/hooks/coach/useCoach";
 import {
@@ -11,8 +12,7 @@ import {
 import { toast } from "#/lib/toast";
 import { cn } from "#/lib/utils";
 
-const sectionLabel =
-	"font-mono text-[11px] uppercase tracking-[0.16em] text-content-faint";
+const sectionLabel = "text-[13.5px] font-semibold text-content-heading";
 
 /**
  * Seconds left before the server allows another check, counted down on the client. Starts
@@ -144,30 +144,6 @@ function CoachResultView({ result }: { result: CoachResult }) {
 				</div>
 			) : null}
 		</div>
-	);
-}
-
-/**
- * Attribution for the model behind the coach. The mark is Anthropic's official Claude logo,
- * served from public/brand/ (not redrawn here); until that file exists the text stands alone.
- */
-function PoweredByClaude() {
-	const [logoFailed, setLogoFailed] = useState(false);
-
-	return (
-		<span className="inline-flex items-center gap-1.5 text-[11.5px] text-content-faint">
-			Powered by Claude
-			{logoFailed ? null : (
-				<img
-					src="/brand/claude-logo.svg"
-					alt=""
-					width={14}
-					height={14}
-					className="size-3.5"
-					onError={() => setLogoFailed(true)}
-				/>
-			)}
-		</span>
 	);
 }
 

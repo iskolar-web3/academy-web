@@ -7,12 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-14
+
 ### Added
 
 - GitHub Actions CI that runs typecheck, lint, tests, build, and a dependency audit on every push and pull request.
 - The admin Metrics tab is now a product dashboard grouped into Users, Projects, Engagement, and Revenue, with a weekly change on each card. It is the first tab and opens by default.
 - Submission Coach for draft and returned projects: in the Confirm step of the submit window (checking saves the form as a draft first), in the expanded project card on the student dashboard, and on the project page. "Check my submission" gets feedback on the saved project: what needs fixing and how, suggested rewrites of the purpose and pitch with a Copy button, questions a sponsor might still ask, and for a returned project the reviewer's note as an ordered fix list. The button is hidden while the project is unchanged since the last check. The panel shows "Powered by Claude".
 - "Oldest" sort on Discover.
+- Review Assistant in the admin review modal, under the automated evidence. "Prepare review notes" shows a three-line summary of the submission, likely issues to verify (each with a severity and the evidence), and a draft return note. "Use as return note" adds the draft to the return note box, after anything already typed there, and "Return to student" fills it in when the box is empty and the notes are for the current version of the submission; the admin edits it and confirms as before. The assistant never makes the decision. The panel shows "Powered by Claude", and says when the notes are out of date because the project or its checks changed.
 
 ### Changed
 
@@ -22,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Submitted and under-review projects can now be edited too, once per day. The project card and page show when the next edit is possible, and the edit page explains the limit instead of opening the form.
 - Projects on the student dashboard are now compact rows that expand on click, and published projects no longer show the progress pipeline.
 - The review panel shows how many checks are accepted, awaiting review or need action.
+- The return note box in the review modal is taller.
+- The Submission Coach and Review Assistant now show "Powered by" with the Claude logo, and their section headings ("To fix", "A sponsor might still ask", "Summary", "To verify" and others) are in sentence case and darker instead of small grey capitals.
 - The submission tracker no longer lists the repository and supporting-document checks.
 - The student dashboard no longer shows the evidence summary across projects and grants, and Settings no longer shows the inactive "Account & security" and "Privacy & visibility" entries.
 
