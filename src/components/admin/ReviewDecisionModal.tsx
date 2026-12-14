@@ -1,5 +1,6 @@
 import { Check, Code, MonitorPlay, Play, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { ReviewAssistantPanel } from "#/components/admin/ReviewAssistantPanel";
 import { ReviewCheckPanel } from "#/components/project/ReviewCheckPanel";
 import { Button } from "#/components/ui/button";
 import {
@@ -8,6 +9,7 @@ import {
 	DialogContent,
 	DialogTitle,
 } from "#/components/ui/dialog";
+import { useReviewAssistant } from "#/hooks/review/useReviewAssistant";
 import { useReviewDecision } from "#/hooks/review/useReviewDecision";
 import { useReviewVerification } from "#/hooks/review/useReviewQueue";
 import { BACKEND_URL } from "#/lib/api";
@@ -19,6 +21,7 @@ import {
 } from "#/lib/project/helper";
 import type { Project } from "#/lib/project/model";
 import { PROJECT_TYPE_LABELS as TYPE_LABEL } from "#/lib/project/model";
+import { currentDraftNote, withDraftNote } from "#/lib/review/returnNote";
 import { toast } from "#/lib/toast";
 
 /**
@@ -28,6 +31,11 @@ import { toast } from "#/lib/toast";
  * A **return** reveals an inline note field (the one interaction state the static template
  * doesn't depict) because a return is only useful with actionable feedback (ADM-04). Closes on
  * ✕ / backdrop / Escape.
+ *
+ * The Review Assistant panel sits under the automated evidence. Its draft return note is only
+ * ever a draft: "Use as return note" adds it to the note box (after anything the admin already
+ * typed), and opening an empty return note starts from it only when the notes match the saved
+ * submission. The admin edits it before confirming.
  */
 
 const MVP_LINKS = [
@@ -59,6 +67,9 @@ export function ReviewDecisionModal({
 }) {
 	const { decide } = useReviewDecision();
 	const verification = useReviewVerification(project.id);
+	const assistant = useReviewAssistant(project.id);
+	const draftNote = currentDraftNote(assistant.data);
+	const noteRef = useRef<HTMLTextAreaElement>(null);
 	const [returning, setReturning] = useState(false);
 	const [note, setNote] = useState("");
 	const [noteError, setNoteError] = useState(false);
@@ -132,6 +143,21 @@ export function ReviewDecisionModal({
 	};
 
 	const busy = decide.isPending;
+
+	const openReturn = (prefill: string) => {
+		setReturning(true);
+		setNoteError(false);
+		if (prefill) {
+			setNote(prefill);
+		}
+		// After the note box renders.
+		setTimeout(() => noteRef.current?.focus(), 0);
+	};
+
+	const applyDraft = (draft: string) => {
+		const next = withDraftNote(note, draft);
+		openReturn(next === note ? "" : next);
+	};
 
 	return (
 		<Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -241,6 +267,14 @@ export function ReviewDecisionModal({
 						/>
 					</div>
 
+					<div className="mt-[18px]">
+						<ReviewAssistantPanel
+							projectId={project.id}
+							state={assistant.data}
+							onUseDraft={applyDraft}
+						/>
+					</div>
+
 					{project.isTeam && project.members.length > 0 ? (
 						<>
 							<div className={eyebrowRow}>
@@ -309,6 +343,7 @@ export function ReviewDecisionModal({
 								</span>
 							</div>
 							<textarea
+								ref={noteRef}
 								value={note}
 								onChange={(e) => {
 									setNote(e.target.value);
@@ -316,7 +351,7 @@ export function ReviewDecisionModal({
 										setNoteError(false);
 									}
 								}}
-								rows={3}
+								rows={5}
 								placeholder="Tell the student exactly what to fix before resubmitting."
 								className="w-full resize-none rounded-[10px] border border-line bg-surface-card px-[13px] py-2.5 text-[14px] text-content-heading outline-none transition-colors focus:border-action"
 							/>
@@ -367,7 +402,7 @@ export function ReviewDecisionModal({
 									variant="secondary"
 									size="lg"
 									disabled={busy}
-									onClick={() => setReturning(true)}
+									onClick={() => openReturn(note.trim() ? "" : draftNote)}
 								>
 									Return to student
 								</Button>
